@@ -66,6 +66,17 @@ func _swap(n: Node) -> void:
 	add_child(n)
 
 
+## Full-screen screens (menu, cutscenes, completion) sit directly under this Node, so keep them
+## matched to the viewport: a page that starts in a hidden/zero-size tab otherwise keeps a stale rect.
+func _process(_delta: float) -> void:
+	var c := current as Control
+	if c:
+		var vs := get_viewport().get_visible_rect().size
+		if c.size != vs or c.position != Vector2.ZERO:
+			c.position = Vector2.ZERO
+			c.size = vs
+
+
 func _fade_to(alpha: float, dur := 0.45) -> void:
 	var tw := create_tween()
 	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
