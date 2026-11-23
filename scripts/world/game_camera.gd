@@ -10,6 +10,8 @@ var trauma := 0.0
 var look := Vector2.ZERO
 var _pos := Vector2.ZERO
 var follow_speed := 6.0
+var kick_v := Vector2.ZERO # directional punch on hits; decays fast
+var zoom_punch := 0.0
 
 
 func _ready() -> void:
@@ -47,6 +49,11 @@ func _process(delta: float) -> void:
 		var amt := trauma * trauma * (0.35 if Game.settings.reduce_shake else 1.0)
 		off = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * 14.0 * amt
 		trauma = maxf(0.0, trauma - delta * 1.8)
+	off += kick_v
+	kick_v = kick_v.lerp(Vector2.ZERO, minf(1.0, delta * 12.0))
+	if zoom_punch > 0.0:
+		zoom_punch = maxf(0.0, zoom_punch - delta * 0.2)
+		zoom = Vector2.ONE * Game.cam_zoom * (1.0 + zoom_punch)
 	global_position = _pos + off
 
 
@@ -63,6 +70,17 @@ func _clamp(p: Vector2) -> Vector2:
 	out.x = r.get_center().x if r.size.x < half.x * 2.0 else clampf(p.x, r.position.x + half.x, r.end.x - half.x)
 	out.y = r.get_center().y if r.size.y < half.y * 2.0 else clampf(p.y, r.position.y + half.y, r.end.y - half.y)
 	return out
+
+
+func kick(dir: Vector2, px: float) -> void:
+	if Game.settings.reduce_shake:
+		px *= 0.35
+	kick_v += dir.normalized() * px
+
+
+func punch(amount: float) -> void:
+	if not Game.settings.reduce_shake:
+		zoom_punch = maxf(zoom_punch, amount)
 
 
 func add_trauma(a: float) -> void:

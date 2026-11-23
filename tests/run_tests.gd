@@ -314,5 +314,28 @@ func _test_movement() -> void:
 	await _frames(10)
 	Input.action_release("move_right")
 	check(p.global_position.x - x0 > 70.0, "dash moves at least 70 px in 12 frames (%.0f)" % (p.global_position.x - x0))
+	# cracked stone breaks to a plain swing and to a dash (not only the charged slash)
+	var lv: Level = w.level
+	var cracks := []
+	for ty in lv.h:
+		for tx in range(1, lv.w):
+			if lv.cell(tx, ty) == Level.CRACKED and lv.cell(tx - 1, ty) == Level.EMPTY:
+				if cracks.is_empty() or Vector2(cracks[0]).distance_to(Vector2(tx, ty)) > 4:
+					cracks.append(Vector2i(tx, ty))
+	check(cracks.size() >= 2, "city has cracked walls to test (%d)" % cracks.size())
+	if cracks.size() >= 2:
+		var c0: Vector2i = cracks[0]
+		p.global_position = Vector2(c0.x * Level.T - 14, c0.y * Level.T + Level.T * 0.5)
+		p.velocity = Vector2.ZERO
+		p.facing = 1
+		p._begin_attack("light")
+		await _frames(12)
+		check(lv.cell(c0.x, c0.y) != Level.CRACKED, "a plain swing breaks cracked stone")
+		var c1: Vector2i = cracks[1]
+		p.global_position = Vector2(c1.x * Level.T - 40, c1.y * Level.T + Level.T * 0.5)
+		p.velocity = Vector2.ZERO
+		p._start_dash({"x": 1.0, "up": false, "down": false})
+		await _frames(10)
+		check(lv.cell(c1.x, c1.y) != Level.CRACKED, "dashing into cracked stone breaks it")
 	w.queue_free()
 	await _frames(2)

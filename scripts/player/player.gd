@@ -91,6 +91,7 @@ var atk_t := -1.0
 var atk_kind := ""
 var atk_hit := {}
 var atk_queue := false
+var atk_buf := 0.0
 var combo_step := 0
 var hold_t := 0.0
 var charge_ready := false
@@ -345,6 +346,8 @@ func _st_move(delta: float, i: Dictionary) -> void:
 
 func _st_dash(delta: float, i: Dictionary) -> void:
 	dash_t -= delta
+	if level.break_in_radius(global_position + dash_dir * 22.0 + Vector2(0, -8 * gdir), 14.0, world.fx) > 0:
+		world.shake(0.25) # dashing through cracked stone
 	velocity = dash_dir * DASH_V * (1.15 if overcharged() else 1.0)
 	if i.jump and (is_on_floor() or coyote_t > 0.0) and dash_dir.y >= 0.0:
 		state = S.NORMAL
@@ -721,7 +724,11 @@ func _combat(delta: float, i: Dictionary) -> void:
 		hold_t = 0.0
 		charge_ready = false
 		return
-	if i.attack and not (i.down and Game.has_ability("slam")):
+	# a press during an unqueueable swing is buffered briefly instead of dropped
+	atk_buf = maxf(0.0, atk_buf - delta)
+	var pressed: bool = i.attack or (atk_buf > 0.0 and atk_t < 0.0)
+	if pressed and not (i.down and Game.has_ability("slam")):
+		atk_buf = 0.18 if atk_t >= 0.0 and not (atk_kind == "light" and atk_t > 0.1 and combo_step < 3) else 0.0
 		if state == S.DASH:
 			_begin_attack("dash")
 		elif atk_t >= 0.0 and atk_kind == "light" and atk_t > 0.1 and combo_step < 3:
@@ -827,10 +834,13 @@ func _attack_hits(a: Dictionary) -> void:
 	elif atk_kind == "down":
 		dir = Vector2(0, gdir)
 	var hits: int = world.player_attack(r, damage_value(a.dmg), dir, atk_kind, atk_hit, a.kb)
-	if atk_kind == "charged":
-		level.break_in_radius(r.get_center(), 40.0, world.fx)
+	# any swing breaks cracked stone it touches; the charged slash reaches further
+	var broke := level.break_in_radius(r.get_center(), 40.0 if atk_kind == "charged" else maxf(r.size.x, r.size.y) * 0.45, world.fx)
+	if broke > 0:
+		world.shake(0.25)
+		Game.hitstop(0.06)
 	if hits > 0:
-		on_hit_landed(atk_kind == "charged")
+		on_hit_landed(atk_kind in ["charged", "light3"])
 		if atk_kind == "down":
 			pogo(false)
 		elif is_on_floor():

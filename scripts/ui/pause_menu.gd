@@ -85,27 +85,35 @@ func _main() -> void:
 func _help() -> void:
 	_clear()
 	var k := func(a: String) -> String: return "[" + Game.key_name(a) + "]"
-	var p := UiKit.panel(700)
+	var p := UiKit.panel(860)
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 6)
+	p.add_child(outer)
+	outer.add_child(UiKit.title("How to play", 26))
+	outer.add_child(UiKit.ornament(800))
+	# the sections scroll (wheel, drag or arrow keys) so the page always fits the screen
+	var sc := ScrollContainer.new()
+	sc.custom_minimum_size = Vector2(820, 372)
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	outer.add_child(sc)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 6)
-	p.add_child(v)
-	v.add_child(UiKit.title("How to play", 30))
-	v.add_child(UiKit.ornament(640))
+	v.add_theme_constant_override("separation", 3)
+	sc.add_child(v)
 	var sections := [
 		["GOAL", "Head right (east) through the Fallen City to the Sentinel's arena and defeat the Iron Sentinel. The quest line in the top-right corner always says what to do next."],
 		["CONTROLS", "%s %s move    %s jump (hold = higher; jump into a wall to wall-jump)\n%s or left click: attack    %s + %s in the air: strike down and bounce off enemies and spikes\n%s dash    %s or right click: parry    %s Super Bounce    %s talk / use    Esc pause\nDash, parry and Super Bounce unlock as you play; their keys light up at the bottom of the screen." % [k.call("move_left"), k.call("move_right"), k.call("jump"), k.call("attack"), k.call("down"), k.call("attack"), k.call("dash"), k.call("parry"), k.call("rebound"), k.call("interact")]],
 		["DODGE", "Spikes and lava.  Touching enemies.  Glowing shots (or parry them back at the shooter).  Red / orange flashing marks on the ground: an attack lands there next, so move away.  Falling off the world."],
-		["FIND", "Beacons (glowing posts): heal you.  Violet memory shards in hidden corners.  Heart vessels: one more heart.  Cracked walls: hit them to open secret rooms.  Gold sparks from enemies and pots."],
+		["FIND", "Beacons (glowing posts): heal you.  Violet memory shards in hidden corners.  Heart vessels: one more heart.  Cracked walls (pale, glowing cracks): hit or dash into them to open secret rooms.  Gold sparks from enemies and pots."],
 		["HEARTS", "Each hit costs a heart. Lose them all and the whole level starts again from the beginning. Things you have already found stay found."],
 	]
 	for sct in sections:
-		v.add_child(UiKit.label(sct[0], 15, UiKit.GOLD))
-		var l := UiKit.label(sct[1], 15)
+		v.add_child(UiKit.label(sct[0], 14, UiKit.GOLD))
+		var l := UiKit.label(sct[1], 14)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.custom_minimum_size.x = 660
+		l.custom_minimum_size.x = 800
 		v.add_child(l)
 	var back := UiKit.button("Got it", close, 18)
-	v.add_child(back)
+	outer.add_child(back)
 	sub = UiKit.center(p)
 	root.add_child(sub)
 	back.grab_focus.call_deferred()

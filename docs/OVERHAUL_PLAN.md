@@ -112,4 +112,10 @@ Small pass (same day):
 - Sentinel phase 2: glowing heat cracks across the torso and an orange-red visor.
 - Not seen in the browser: the boss shadows on the other three bosses and the Sentinel's phase-2 look.
 
+User play-test fixes and combat feel (same day, user playing in Chrome):
+- Cracked walls broke only to a fully charged slash, though the help said "hit them". Any swing or a dash now breaks them (small hit-stop and shake). They are redrawn pale with glowing cracks so they read as breakable. A new test checks both a plain swing and a dash (53 tests pass).
+- The help page ran off the bottom of the screen with no way to scroll. It is now wider, with a scrolling body (mouse wheel, drag or keys). Seen in the browser: it fits, and the wheel scrolls it.
+- Banner text overflowed its box ("Out of hearts"). The box now grows to fit and wraps long text. Not seen in the browser (no quick way to trigger a banner there).
+- Combat feel: the camera kicks in the direction of each hit, harder on the third combo hit, charged slash and dash attack, and those finishers knock enemies 1.8× further. Kills freeze for 0.1 s with a small zoom pulse, a white ring and sparks. An attack pressed during a swing is buffered for 0.18 s instead of dropped. Not seen in motion yet.
+
 Each phase ends with: launch, error check, gameplay test, visual comparison with `DESIGN_BIBLE.md`, notes here, and a Git checkpoint.

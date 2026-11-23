@@ -77,10 +77,16 @@ func _solid(x: int, y: int, p: Dictionary, cracked: bool) -> void:
 		draw_line(o + Vector2(5 if el else 0, 1), o + Vector2(T - (5 if er else 0), 1), edge, 2)
 		_surface(x, y, o, p, h, el, er)
 	if cracked:
-		var cc := base.darkened(0.55)
-		draw_polyline(PackedVector2Array([o + Vector2(6, 4), o + Vector2(14, 13), o + Vector2(10, 19), o + Vector2(19, 28)]), cc, 2)
-		draw_polyline(PackedVector2Array([o + Vector2(26, 6), o + Vector2(18, 14), o + Vector2(24, 22)]), cc, 2)
-		draw_rect(Rect2(o + Vector2(3, 3), Vector2(T - 6, T - 6)), Color(p.edge, 0.25), false, 1.0)
+		# breakable cue: paler block, deep cracks with a warm glow showing through
+		draw_colored_polygon(pts, Color(p.edge.lerp(base, 0.35)))
+		var glow := Color(1.0, 0.72, 0.35, 0.55)
+		var cc := base.darkened(0.6)
+		var a := PackedVector2Array([o + Vector2(6, 3), o + Vector2(14, 12), o + Vector2(10, 19), o + Vector2(19, 29)])
+		var b := PackedVector2Array([o + Vector2(27, 5), o + Vector2(18, 14), o + Vector2(25, 23)])
+		for ln in [a, b]:
+			draw_polyline(ln, glow, 5)
+			draw_polyline(ln, cc, 2)
+		draw_rect(Rect2(o + Vector2(2, 2), Vector2(T - 4, T - 4)), Color(cc, 0.6), false, 2.0)
 
 
 func _inner(x: int, y: int, o: Vector2, p: Dictionary, base: Color, depth: int, h: float) -> void:

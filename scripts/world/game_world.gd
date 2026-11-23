@@ -262,7 +262,7 @@ func _first_time_tips() -> void:
 	var atk := Game.key_name("attack")
 	if level.rect_has(near, Level.SPIKE) and _tip("spike", "Spikes", "They cost a heart. Jump over, or press %s + %s in the air to bounce off them." % [Game.key_name("down"), atk]):
 		return
-	if level.rect_has(near.grow(-40), Level.CRACKED) and _tip("cracked", "Cracked wall", "Hit it with %s to break it open: there is a secret behind." % atk):
+	if level.rect_has(near.grow(-40), Level.CRACKED) and _tip("cracked", "Cracked wall", "Hit it with %s or dash into it to break it open. There is a secret behind." % atk):
 		return
 	for e in enemies.get_children():
 		if e is Enemy and e.st != Enemy.DEAD and e.global_position.distance_to(player.global_position) < 280.0:
@@ -364,6 +364,12 @@ func player_attack(rect: Rect2, dmg: int, dir: Vector2, kind: String, hitset: Di
 				var at := rect.intersection(r).get_center()
 				if h.take_hit(dmg, dir, kind, at):
 					hits += 1
+					var heavy := kind in ["light3", "charged", "dash"]
+					if heavy and "kb" in h and not h.get("heavy"):
+						h.kb *= 1.8 # finishers throw enemies further
+					camera.kick(dir if dir != Vector2.ZERO else Vector2(player.facing, 0), 7.0 if heavy else 3.5)
+					if h is Enemy and h.st == Enemy.DEAD:
+						_kill_pop(at, dir)
 					# impact: white sparks thrown along the swing, and a quick ring
 					fxa.burst(at, Color(1, 0.95, 0.85), 9, 300, 0.22, 2.5, 0, 1.6, dir.angle() if dir != Vector2.ZERO else 0.0)
 					fxa.ring(at, Palettes.ENERGY_HOT, 24, 0.18, 4)
@@ -372,6 +378,14 @@ func player_attack(rect: Rect2, dmg: int, dir: Vector2, kind: String, hitset: Di
 		if rect.grow(6).has_point(s.global_position):
 			s.try_press(true)
 	return hits
+
+
+func _kill_pop(at: Vector2, dir: Vector2) -> void:
+	Game.hitstop(0.1)
+	camera.punch(0.035)
+	shake(0.22)
+	fxa.ring(at, Color(1, 1, 1), 46, 0.25, 5)
+	fxa.burst(at, Palettes.ENERGY_HOT, 14, 380, 0.35, 3, 0, 1.2, dir.angle() if dir != Vector2.ZERO else 0.0)
 
 
 func player_shockwave(pos: Vector2, radius: float, dmg: int) -> void:

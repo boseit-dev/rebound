@@ -106,6 +106,21 @@ func _text(pos: Vector2, s: String, size: int, col: Color, font: Font = null, al
 	draw_node.draw_string(f, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
 
 
+func _wrap(s: String, size: int, max_w: float) -> Array:
+	var out := []
+	var cur := ""
+	for word in s.split(" ", false):
+		var trial := word if cur == "" else cur + " " + word
+		if cur != "" and Game.font_body.get_string_size(trial, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > max_w:
+			out.append(cur)
+			cur = word
+		else:
+			cur = trial
+	if cur != "":
+		out.append(cur)
+	return out
+
+
 func _draw_hud() -> void:
 	var vs := draw_node.size
 	var p: Player = world.player
@@ -225,11 +240,18 @@ func _draw_hud() -> void:
 		_text(Vector2(24, vs.y - 24), toast_text, 14, Color(Palettes.ENERGY_HOT, a), Game.font_body)
 	if banner_t > 0.0:
 		var a := clampf(minf(banner_t, 4.0 - banner_t) * 3.0, 0, 1)
-		var r := Rect2(vs.x * 0.5 - 200, 120, 400, 64)
+		# box grows to fit the wrapped body text
+		var lines := _wrap(banner_body, 14, 560.0)
+		var bw := Game.font_title.get_string_size(banner_title, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+		for ln in lines:
+			bw = maxf(bw, Game.font_body.get_string_size(ln, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x)
+		bw += 48.0
+		var r := Rect2(vs.x * 0.5 - bw * 0.5, 120, bw, 44 + lines.size() * 19)
 		n.draw_rect(r, Color(0.04, 0.05, 0.09, 0.85 * a))
 		n.draw_rect(r, Color(UiKit.GOLD, 0.6 * a), false, 1)
 		_text(Vector2(vs.x * 0.5, 146), banner_title, 22, Color(UiKit.GOLD, a), Game.font_title, HORIZONTAL_ALIGNMENT_CENTER, 0)
-		_text(Vector2(vs.x * 0.5, 170), banner_body, 14, Color(1, 1, 1, 0.8 * a), Game.font_body, HORIZONTAL_ALIGNMENT_CENTER, 0)
+		for li in lines.size():
+			_text(Vector2(vs.x * 0.5, 170 + li * 19), lines[li], 14, Color(1, 1, 1, 0.85 * a), Game.font_body, HORIZONTAL_ALIGNMENT_CENTER, 0)
 	if ability_t >= 0.0:
 		_ability_card(vs)
 	_key_strip(vs)
