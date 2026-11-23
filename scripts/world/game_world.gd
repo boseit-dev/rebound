@@ -113,6 +113,10 @@ func _ready() -> void:
 
 
 func _arrive() -> void:
+	if _restarted:
+		_restarted = false
+		hud.banner("Out of hearts", "The level starts again from the beginning. What you found is kept.")
+		return
 	hud.region_card(Story.REGION_CARDS[region_index][0], Story.REGION_CARDS[region_index][1])
 	var ev: String = region.get("arrive_event", "")
 	if ev != "" and not Game.flag("ev_" + ev):
@@ -223,9 +227,17 @@ func _spawn_markers() -> void:
 
 # ---------------------------------------------------------------- loop
 
+var _tip_t := 0.0
+static var _restarted := false # set on death so the fresh level can say why it started over
+
+
 func _process(delta: float) -> void:
 	if not get_tree().paused:
 		Game.data.playtime = float(Game.data.playtime) + delta
+		_tip_t -= delta
+		if _tip_t <= 0.0:
+			_tip_t = 0.3
+			_first_time_tips()
 	_update_interactable()
 	if boss and not _boss_started and arena.has_area():
 		var px := player.global_position.x
@@ -234,6 +246,33 @@ func _process(delta: float) -> void:
 			_start_boss()
 	if _flash_rect.color.a > 0.0:
 		_flash_rect.color.a = maxf(0.0, _flash_rect.color.a - delta * 2.5)
+
+
+func _tip(id: String, title: String, body: String) -> bool:
+	# each tip shows once per save, the first time the player meets the thing it explains
+	if Game.flag("tip_" + id):
+		return false
+	Game.set_flag("tip_" + id)
+	hud.banner(title, body)
+	return true
+
+
+func _first_time_tips() -> void:
+	if _cinematic or _locks > 0 or player.state == Player.S.DEAD:
+		return
+	var near := Rect2(player.global_position - Vector2(170, 90), Vector2(340, 160))
+	var atk := Game.key_name("attack")
+	if level.rect_has(near, Level.SPIKE) and _tip("spike", "Spikes", "They cost a heart. Jump over, or press %s + %s in the air to bounce off them." % [Game.key_name("down"), atk]):
+		return
+	if level.rect_has(near.grow(-40), Level.CRACKED) and _tip("cracked", "Cracked wall", "Hit it with %s to break it open: there is a secret behind." % atk):
+		return
+	for e in enemies.get_children():
+		if e is Enemy and e.st != Enemy.DEAD and e.global_position.distance_to(player.global_position) < 280.0:
+			if _tip("enemy", "Enemy", "Press %s to attack. Touching it costs a heart; red marks show where it will strike." % atk):
+				return
+			break
+	if player.hp <= Game.HEART and player.hp > 0 and _tip("lowhp", "Last heart!", "Lose it and the level restarts. A glowing beacon will heal you."):
+		return
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -629,6 +668,7 @@ func goto_region(i: int) -> void:
 func _on_player_died() -> void:
 	gravity_flip = false
 	Game.data.checkpoint = "" # out of hearts: the whole level starts over (found items stay found)
+	_restarted = true
 	request_reload.emit()
 
 

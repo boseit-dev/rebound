@@ -26,6 +26,7 @@ var home := Vector2.ZERO
 var heavy := false # resists knockback
 var tint := Color.WHITE
 var _dmg_cd := 0.0
+var hit_sq := 0.0 # squash on each hit, decays
 
 
 func setup(w, pos: Vector2, params: Dictionary = {}) -> void:
@@ -73,6 +74,7 @@ func _physics_process(delta: float) -> void:
 	t += delta
 	st_t += delta * speed_mult()
 	flash -= delta
+	hit_sq = maxf(0.0, hit_sq - delta * 6.0)
 	_dmg_cd -= delta
 	if st == STUN:
 		velocity.x = 0.0
@@ -171,6 +173,7 @@ func take_hit(dmg: int, dir: Vector2, kind: String, at: Vector2) -> bool:
 		return false
 	hp -= dmg
 	flash = 0.12
+	hit_sq = 1.0
 	if not heavy:
 		kb = Vector2(dir.x * 220.0, -120.0 if uses_gravity and dir.y <= 0 else dir.y * 120.0)
 	else:
@@ -225,9 +228,21 @@ func _draw() -> void:
 		modulate = Color(1, 1, 1, 1.0 - dead_t / 0.5)
 	else:
 		modulate = Color(2.2, 2.2, 2.2) if flash > 0.0 else Color.WHITE
-	draw_set_transform(Vector2.ZERO, 0, Vector2(facing, 1) * (Vector2(1.0 + dead_t, 1.0 - dead_t * 1.5) if st == DEAD else Vector2.ONE))
+	if uses_gravity and st != DEAD: # contact shadow
+		var sh := PackedVector2Array()
+		for i in 14:
+			var a := TAU * i / 14.0
+			sh.append(Vector2(cos(a) * half.x * 1.3, half.y + sin(a) * 3.5))
+		draw_colored_polygon(sh, Color(0, 0, 0, 0.28))
+	var sq := Vector2(1.0 + hit_sq * 0.22, 1.0 - hit_sq * 0.18)
+	draw_set_transform(Vector2(0, half.y * (1.0 - sq.y)), 0, Vector2(facing, 1) * (Vector2(1.0 + dead_t, 1.0 - dead_t * 1.5) if st == DEAD else sq))
 	_art()
 	draw_set_transform(Vector2.ZERO)
+	if st != DEAD and hp < max_hp: # health bar once hurt
+		var bw := maxf(24.0, half.x * 2.0)
+		var r := Rect2(-bw * 0.5, -half.y - 10.0, bw, 4)
+		draw_rect(r.grow(1), Color(0, 0, 0, 0.6))
+		draw_rect(Rect2(r.position, Vector2(bw * clampf(float(hp) / max_hp, 0, 1), 4)), Color("ff6a6a"))
 
 
 func _art() -> void:

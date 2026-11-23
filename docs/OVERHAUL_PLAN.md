@@ -100,4 +100,10 @@ Clarity, boss and combat pass + edge-case tests (same day):
 - Bug the tests found and fixed: being more than 200 px above the map counted as out of bounds and cost a heart even under normal gravity. Now only "past the floor in the direction of gravity" counts, and the side walls are tall enough that no launch clears them.
 - Not covered: a scripted wall-climb to the top (the test only checks jumping at the wall), and the new slash/dash effects, which have not been seen in motion.
 
+Clarity and enemy feedback (same day):
+- First-time tips appear as a banner the first time the player meets spikes, a cracked wall or an enemy, and on reaching the last heart. Each shows once per save and names the current keys. A test checks the enemy tip.
+- After losing every heart, the restarted level opens with "Out of hearts: the level starts again from the beginning".
+- Enemies: contact shadow, a squash on every hit, and a small health bar once damaged.
+- Seen in browser: Escape on the first-run help page returns to the game. Not seen: the tip banners, enemy shadows and health bars in motion (covered by the headless test and script checks only).
+
 Each phase ends with: launch, error check, gameplay test, visual comparison with `DESIGN_BIBLE.md`, notes here, and a Git checkpoint.

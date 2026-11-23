@@ -185,6 +185,13 @@ func _test_edges() -> void:
 	var p := w.player
 	var lv := w.level
 	var hp0 := p.hp
+	# 0. first-time tip: walking up to an enemy explains how to fight it, once
+	var foe: Node2D = w.enemies.get_child(0)
+	p.global_position = foe.global_position + Vector2(-150, -10)
+	await get_tree().create_timer(0.7).timeout
+	check(Game.flag("tip_enemy"), "tips: meeting an enemy shows the attack tip")
+	p.hp = p.hp_max
+	hp0 = p.hp
 	# 1. right map edge holds
 	p.global_position = _stand(w, lv.w - 3)
 	Input.action_press("move_right")
