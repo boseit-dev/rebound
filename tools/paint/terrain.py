@@ -95,10 +95,11 @@ def paint_chunk(rows, cx, cy, st, seed):
     mask = np.clip((field - 0.5) * 3.0 + 0.5, 0, 1)
     mask = np.where(big > 0, np.maximum(mask, np.clip(flat * 4, 0, 1) * big), mask)
     solid = mask > 0.5
-    dist = ndimage.distance_transform_edt(solid).astype(F)
+    # no air in the window: scipy's edt then returns bogus small values, which painted a pale band
+    dist = ndimage.distance_transform_edt(solid).astype(F) if (~solid).any() else np.full((n, n), 1000.0, F)
     # depth below the nearest air straight above (for grass/soil bands)
     up = np.zeros((n, n), F)
-    run = np.zeros(n, F)
+    run = np.where(solid[0], 1000.0, 0.0).astype(F)  # solid at the window top: air is at least a margin above
     for r in range(n):
         run = np.where(solid[r], run + 1, 0)
         up[r] = run

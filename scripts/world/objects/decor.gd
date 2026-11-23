@@ -4,6 +4,7 @@ extends WorldObject
 
 var kind := "lamp"
 var length := 0.0
+var art: Texture2D = null
 
 
 func _setup(m: Dictionary) -> void:
@@ -15,6 +16,9 @@ func _setup(m: Dictionary) -> void:
 			if lv.style == "core":
 				col = Color("ff9af0")
 			lv.add_light(Vector2.ZERO, col, 230, 0.8, self)
+			var ap := "res://assets/art/%s/props/lamp.png" % lv.rid
+			if ResourceLoader.exists(ap):
+				art = load(ap)
 		"W":
 			kind = "fall"
 			var y: int = m.cell.y
@@ -37,6 +41,11 @@ func _draw() -> void:
 	var lv: Level = world.level
 	match kind:
 		"lamp":
+			if art:  # painted lamp, 48 px per tile, base on the floor line
+				var sz := art.get_size() * (float(Level.T) / 48.0)
+				draw_texture_rect(art, Rect2(-sz.x * 0.5, 16 - sz.y, sz.x, sz.y), false)
+				draw_circle(Vector2(0, 16 - sz.y * 0.77), 9 + sin(t * 9.0) * 0.6, Color(1, 0.85, 0.55, 0.18))
+				return
 			match lv.style:
 				"wilds":
 					draw_line(Vector2(0, 16), Vector2(0, -2), Color("5a6a5a"), 2)

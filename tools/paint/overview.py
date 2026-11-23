@@ -16,5 +16,20 @@ for cx, cy in info["deep"]:
 for cx, cy in info["paint"]:
     t = Image.open(os.path.join(d, f"t_{cx}_{cy}.png")).resize((cs, cs), Image.LANCZOS)
     im.alpha_composite(t, (cx * cs, cy * cs))
+pj = os.path.join(d, "..", "props", "props.json")
+if os.path.exists(pj):  # painted props, bottom-centred; foreground ones drawn without their parallax shift
+    pinfo = json.load(open(pj))
+    k = sc * info["px"] / 32.0
+    for pr in sorted(pinfo["props"], key=lambda p: p["z"]):
+        if pr["z"] > 0:
+            continue
+        t = Image.open(os.path.join(d, "..", "props", pr["n"] + ".png"))
+        t = t.resize((max(1, int(t.width * sc)), max(1, int(t.height * sc))), Image.LANCZOS)
+        if pr["f"]:
+            t = t.transpose(Image.FLIP_LEFT_RIGHT)
+        x, y = int(pr["x"] * k - t.width / 2), int(pr["y"] * k - t.height)
+        layer = Image.new("RGBA", im.size)
+        layer.paste(t, (x, y))
+        im = Image.alpha_composite(im, layer)
 im.save(out)
 print(out, im.size)

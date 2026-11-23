@@ -222,6 +222,7 @@ func _merge_rects(types: Array) -> Array:
 
 func _build_chunks() -> void:
 	_load_painted()
+	_load_props()
 	for cy in range(0, ceili(float(h) / CH)):
 		for cx in range(0, ceili(float(w) / CH)):
 			var tc := TileChunk.new()
@@ -260,6 +261,32 @@ func _load_painted() -> void:
 		poly.polygon = PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
 		poly.z_index = -1
 		add_child(poly)
+
+
+## Painted set dressing from tools/paint/<region>_props.py: bottom-centred sprites, foreground ones with parallax.
+func _load_props() -> void:
+	var dir := "res://assets/art/%s/props/" % rid
+	if not FileAccess.file_exists(dir + "props.json"):
+		return
+	var info = JSON.parse_string(FileAccess.get_file_as_string(dir + "props.json"))
+	if not (info is Dictionary):
+		return
+	var k := float(T) / float(info.px)
+	for pr in info.props:
+		var path: String = dir + str(pr.n) + ".png"
+		if not ResourceLoader.exists(path):
+			continue
+		var sp: Sprite2D = FgSprite.new() if float(pr.p) != 1.0 else Sprite2D.new()
+		sp.texture = load(path)
+		sp.scale = Vector2(k, k)
+		sp.offset = Vector2(0, -sp.texture.get_height() * 0.5)
+		sp.flip_h = bool(pr.f)
+		sp.position = Vector2(pr.x, pr.y)
+		sp.z_index = int(pr.z)
+		if sp is FgSprite:
+			sp.base = sp.position
+			sp.factor = float(pr.p)
+		add_child(sp)
 
 
 func _build_strips() -> void:

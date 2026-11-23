@@ -64,6 +64,15 @@ Done:
 
 Not yet checked: a hand play-through of the new layout. The browser pane was hidden, which throttles the game to about 1 fps.
 
-Next: props and foreground silhouettes, better trees, replacing the old decor, and dressing the Sentinel arena.
+Props pass (same day):
+- `tools/paint/city_props.py` paints 13 props: lamp, broken statue, pillar, rubble, handcart, crates, fallen bell, banner, shrub, broken gear, the First Gate arch, and foreground foliage and rubble silhouettes. An auto-dresser places them on flat surfaces away from gameplay markers, with hand-placed story pieces (statue on the plaza, the bell in the bell-yard, banners, pillars and the broken gate arch around the Sentinel arena). Everything goes into `props.json`.
+- `Level._load_props()` adds them as sprites. Foreground pieces use `FgSprite` (parallax 1.25, z 40) and sit below the floor line.
+- City lamps now draw the painted lamp sprite.
+- Terrain fix: windows with no air made scipy's distance transform return small values, which painted pale bands in buried rock. Fixed.
+- Seen in the web build: painted lamp, shrub and foreground foliage at the start. Seen only in the overview image: arena dressing and the props further in.
+
+Known issue: one hard vertical edge where a painted chunk meets a flat deep chunk beside the chimney.
+
+Next: hand play-test the new layout (needs the browser pane visible); better trees in the near parallax layer; a Sentinel intro beat.
 
 Each phase ends with: launch, error check, gameplay test, visual comparison with `DESIGN_BIBLE.md`, notes here, and a Git checkpoint.
