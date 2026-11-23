@@ -106,4 +106,10 @@ Clarity and enemy feedback (same day):
 - Enemies: contact shadow, a squash on every hit, and a small health bar once damaged.
 - Seen in browser: Escape on the first-run help page returns to the game. Not seen: the tip banners, enemy shadows and health bars in motion (covered by the headless test and script checks only).
 
+Small pass (same day):
+- The first-run help page now opens right after Kael's wake-up dialogue instead of over the opening, and the "seen" flag is saved immediately. A headless probe checked the order: walk, wake dialogue, skip, help, Esc, walk on to the next tutorial line.
+- Every boss gets a soft ground shadow from the Boss base class (it fades as a boss rises; the Sentinel draws its own).
+- Sentinel phase 2: glowing heat cracks across the torso and an orange-red visor.
+- Not seen in the browser: the boss shadows on the other three bosses and the Sentinel's phase-2 look.
+
 Each phase ends with: launch, error check, gameplay test, visual comparison with `DESIGN_BIBLE.md`, notes here, and a Git checkpoint.

@@ -19,6 +19,7 @@ func _configure() -> void:
 	subtitle = "Warden of the First Gate"
 	max_hp = 90
 	phase_at = [0.5]
+	shadow_w = 0.0 # draws its own contact shadow
 
 
 func _think(delta: float) -> void:
@@ -188,6 +189,13 @@ func _draw() -> void:
 		draw_circle(rv, 3.2, INK)
 		draw_circle(rv + Vector2(-0.6, -0.6), 2.2, stone.lightened(0.25))
 	draw_polyline(PackedVector2Array([Vector2(-30, top + 30), Vector2(-24, top + 44), Vector2(-32, top + 58), Vector2(-26, top + 70)]), INK, 1.6) # old crack
+	if phase >= 2 and not dying: # phase 2: the core's heat leaks through new cracks
+		var heat := Color(1.0, 0.55, 0.25, 0.6 + 0.4 * sin(t * 9.0))
+		for cr in [[Vector2(18, top + 6), Vector2(26, top + 30), Vector2(16, top + 48), Vector2(30, top + 76)], [Vector2(-8, top + 60), Vector2(-20, top + 80), Vector2(-12, top + 94)]]:
+			var pl := PackedVector2Array(cr)
+			draw_polyline(pl, Color(heat, heat.a * 0.35), 7.0)
+			draw_polyline(pl, INK, 3.0)
+			draw_polyline(pl, heat, 1.6)
 	for i in 6: # moss on the shoulders, more while dormant
 		var mx := -50.0 + i * 20.0
 		draw_circle(Vector2(mx, top + 1), 6.0 + (1.0 - wake) * 3.0, moss.darkened(0.25))
@@ -219,7 +227,7 @@ func _draw() -> void:
 	# head: crested helm with a glowing visor slit
 	var hy := top - 36
 	_slab(PackedVector2Array([Vector2(-25, hy + 36), Vector2(-28, hy + 8), Vector2(-6, hy - 8), Vector2(0, hy - 18), Vector2(6, hy - 8), Vector2(28, hy + 8), Vector2(25, hy + 36)]), iron)
-	var eye := Color("ffd070") if not open else Color("6a5a50")
+	var eye := (Color("ffd070") if phase < 2 else Color("ff7a4a")) if not open else Color("6a5a50")
 	eye = Color("2e2a2e").lerp(eye, clampf(wake * 1.6 - 0.3, 0.0, 1.0))
 	draw_rect(Rect2(-4, hy + 13, 28, 7), INK)
 	draw_rect(Rect2(-2, hy + 14, 24, 5), eye)

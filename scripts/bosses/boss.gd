@@ -26,7 +26,9 @@ var flash := 0.0
 var st := "idle"
 var st_t := 0.0
 var _touch_cd := 0.0
+var _shadow: Node2D
 var wake := 0.0 # 0 dormant, 1 awake; tweened up by the arena intro
+var shadow_w := 90.0 # half-width of the ground shadow; 0 = the boss draws its own
 
 
 func setup(w, pos: Vector2, arena_rect: Rect2) -> void:
@@ -41,6 +43,18 @@ func setup(w, pos: Vector2, arena_rect: Rect2) -> void:
 	hp = max_hp
 	add_to_group("hurtable")
 	z_index = 5
+	if shadow_w > 0.0: # soft ground shadow on the arena floor, shrinking as the boss rises off it
+		var shn := Node2D.new()
+		shn.show_behind_parent = true
+		shn.draw.connect(func():
+			var lift := clampf((floor_y - global_position.y) / 300.0, 0.0, 0.8)
+			var pts := PackedVector2Array()
+			for i in 20:
+				var a := TAU * i / 20.0
+				pts.append(Vector2(cos(a) * shadow_w * (1.0 - lift), floor_y - global_position.y + sin(a) * 9.0))
+			shn.draw_colored_polygon(pts, Color(0, 0, 0, 0.3 * (1.0 - lift))))
+		add_child(shn)
+		_shadow = shn
 
 
 func _configure() -> void:
@@ -64,6 +78,8 @@ func tempo() -> float:
 
 func _physics_process(delta: float) -> void:
 	t += delta
+	if _shadow:
+		_shadow.queue_redraw()
 	flash -= delta
 	_touch_cd -= delta
 	if dying:
