@@ -70,7 +70,7 @@ var settings: Dictionary = {}
 var data: Dictionary = {} # live save of the current slot
 var slot := 0 # 1..SLOT_COUNT; 0 = none
 var dev_mode := false
-var cam_zoom := 1.2
+var cam_zoom := 1.5
 var _hitstop_on := false
 var ui_theme: Theme
 

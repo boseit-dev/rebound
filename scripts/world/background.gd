@@ -17,6 +17,13 @@ var flash := 0.0
 var flash_t := 4.0
 var menu_mode := false # drifts on its own for menus and cutscenes
 var drift := 0.0
+var painted: Array = [] # [{tex, f, vf, sky, drift}] painted layers from tools/paint, when the region has them
+
+## Parallax factors for painted layers (must match the LAYERS table in tools/paint/<region>_bg.py).
+const PAINTED := {
+	"city": [["sky", 0.0, 0.0], ["clouds", 0.015, 0.01], ["mountains", 0.04, 0.02], ["islands", 0.10, 0.04],
+		["skyline", 0.22, 0.07], ["near", 0.40, 0.12]],
+}
 
 
 func setup(s: String, camera: Camera2D, lh: float) -> void:
@@ -27,6 +34,11 @@ func setup(s: String, camera: Camera2D, lh: float) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(s)
 	layers.clear()
+	painted.clear()
+	for L in PAINTED.get(s, []):
+		var path := "res://assets/art/%s/bg_%s.png" % [s, L[0]]
+		if ResourceLoader.exists(path):
+			painted.append({"tex": load(path), "f": L[1], "vf": L[2], "sky": L[0] == "sky", "drift": L[0] == "clouds"})
 	match style:
 		"city":
 			layers.append(_mountains(rng, 0.06, 330, 120, pal.far.lerp(pal.sky[2], 0.45)))
@@ -81,6 +93,9 @@ func _cam_pos() -> Vector2:
 func _draw() -> void:
 	var vs := get_viewport_rect().size
 	var cp := _cam_pos()
+	if not painted.is_empty():
+		_draw_painted(vs, cp)
+		return
 	var sky: Array = pal.sky
 	# sky gradient in four bands
 	var bands := sky.size() - 1
@@ -142,6 +157,30 @@ func _draw() -> void:
 		draw_circle(p, 1.2 + (i % 3) * 0.6, Color(mc, mc.a * (0.4 + 0.6 * absf(sin(t * 0.8 + i)))))
 	if flash > 0.0:
 		draw_rect(Rect2(Vector2.ZERO, vs), Color(0.9, 0.75, 1.0, flash * 0.18))
+
+
+## Painted layers are 1920x540 logical (two screens) and wrap in x. Climbing shifts far layers down a little.
+func _draw_painted(vs: Vector2, cp: Vector2) -> void:
+	var k := vs.y / 540.0
+	var lw := 1920.0 * k
+	var ref := level_h * 0.75
+	for L in painted:
+		var tex: Texture2D = L.tex
+		if L.sky:
+			draw_texture_rect(tex, Rect2(Vector2.ZERO, vs), false)
+			continue
+		var sx: float = cp.x * L.f + (t * 5.0 if L.drift else 0.0)
+		var x := -fposmod(sx, 1920.0) * k
+		var y := clampf((ref - cp.y) * L.vf, -6.0, 90.0) * k
+		while x < vs.x:
+			draw_texture_rect(tex, Rect2(x, y, lw, 540.0 * k), false)
+			x += lw
+	var mc: Color = pal.mote
+	for i in motes.size():
+		var m: Vector2 = motes[i]
+		var p := Vector2(fposmod(m.x - cp.x * 0.6 + sin(t * 0.5 + i) * 20.0, vs.x + 40) - 20,
+			fposmod(m.y - t * 4.0 * (1 + i % 3) - cp.y * 0.3, vs.y + 40) - 20)
+		draw_circle(p, 1.0 + (i % 3) * 0.5, Color(mc, mc.a * 0.6 * (0.4 + 0.6 * absf(sin(t * 0.8 + i)))))
 
 
 func _clouds(vs: Vector2, cp: Vector2, f: float, c: Color, y: float) -> void:

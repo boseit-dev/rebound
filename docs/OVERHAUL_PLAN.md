@@ -1,0 +1,69 @@
+# REBOUND overhaul — staged plan and status
+
+Backup of the stable prototype: git tag `v0.1-prototype`.
+
+## Audit (2026-11-23)
+**Working, and kept:** player physics (coyote time, jump buffer, wall jump, dash, the six abilities), combat and hit-stop, 8 enemies, 4 bosses with phases, saves with backup recovery, settings and rebinding, audio system and synthesised tracks, menus, cutscene framework, 39 headless tests.
+
+**Problems:**
+| Area | Problem |
+|---|---|
+| Scale | Kael is about 32 px tall on a 540 px screen (≈6%); the camera shows about 25 tiles |
+| Terrain | grid boxes with flat fills and thin edge lines; no material, light or organic shape |
+| Backgrounds | single-colour polygons: triangle islands, rectangle towers, repeated plain gears |
+| City layout | long flat runs, little verticality, one route |
+| Depths / Wilds / Core | same flat-polygon art; machinery and gears have no purpose; the core is mostly a gradient |
+| Character | small, simple shapes, few poses |
+| HUD | small hearts and icons, plain text |
+| Cutscenes | static polygons sliding with captions |
+
+## Phases
+| Phase | Scope | Status |
+|---|---|---|
+| 1 Visual foundation | camera zoom 1.5 and new Kael; offline painter (`tools/paint/`): painted parallax layers, painted terrain chunks, props, foreground silhouettes; lighting and fog | mostly done (props and foreground still to do) |
+| 2 Fallen City vertical slice | new vertical city layout with multiple routes and secrets, full set dressing, HUD redesign, Sentinel arena polish | in progress |
+| 3 Gameplay polish | movement and combat feel, animation transitions, feedback | pending |
+| 4 Remaining regions | Depths, Wilds and Core rebuilt to the Phase 2 standard | pending |
+| 5 Cinematics and audio | animated opening and ending scenes, layered music transitions | pending |
+| 6 Final testing | full play-through on web, fixes | pending |
+
+## Progress log
+**2026-11-23, Phase 1 (in progress).**
+
+Done:
+- Design bible written; backup tagged.
+- Camera zoom is 1.5.
+- Kael redrawn at 1.45× (outline, hood and face, two-tone cloak, satchel, boots, brass Engine ring); collision box unchanged.
+- Offline painter `tools/paint/`:
+  - `pk.py` toolkit;
+  - `city_bg.py`: 6 painted parallax layers;
+  - `terrain.py`: painted terrain chunks, 48 px per tile, deep chunks drawn as flat fills.
+- `Background` and `Level` load painted art when it exists and fall back to code-drawn art otherwise.
+- Seen in the web build: the Fallen City start renders with painted sky, layers, terrain and the new Kael.
+
+Next:
+- Phase 2: redesign the Fallen City layout in `tools/build_maps.py` with verticality, multiple routes and secrets, then rerun `terrain.py city`.
+- Props and foreground silhouettes, and better trees.
+- HUD redesign (bigger hearts and icons).
+- Sentinel arena dressing.
+
+Known issues:
+- The trees in the near layer still look blobby.
+- Old code-drawn decor (lamps, landmarks) clashes with the painted art and needs replacing.
+- The other three regions still use the old art (Phase 4).
+
+**2026-11-23, Phase 2 (in progress).**
+
+Done:
+- New Fallen City layout (`city()` in `tools/build_maps.py`): high waking ledge with a broken-stair drop; a wall-jump chimney between two towers, with a cracked wall hiding a balcony; a rooftop dash gap above a courtyard pit; the plaza with a ledge ladder to a shard; Orrin's vault cave beneath the plaza; a bell-tower Super Bounce shaft to a heart vessel; the bell-yard with Mara and a bounce-pad ledge; terraces with a cracked-cliff secret and the parry shrine; the crumbling bridge over an abyss; the Sentinel arena. The reachability check reports every marker reachable.
+- Terrain repainted for it. Map edges are now treated as solid, so the bottom corners no longer erode.
+- HUD: hearts 1.5× (about 30 px), larger cells and glyphs, slate plate with a gold edge.
+- Fixed a cloak polygon that could self-intersect (triangulation errors).
+- `tools/paint/overview.py` stitches a region's terrain into one overview image.
+- Checked: 64 scripts and 39 tests pass. The web build loads; the start area and new HUD were seen in screenshots, and the whole layout in the overview image.
+
+Not yet checked: a hand play-through of the new layout. The browser pane was hidden, which throttles the game to about 1 fps.
+
+Next: props and foreground silhouettes, better trees, replacing the old decor, and dressing the Sentinel arena.
+
+Each phase ends with: launch, error check, gameplay test, visual comparison with `DESIGN_BIBLE.md`, notes here, and a Git checkpoint.

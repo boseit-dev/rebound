@@ -14,11 +14,14 @@ func _draw() -> void:
 	for y in range(origin.y, mini(origin.y + Level.CH, lv.h)):
 		for x in range(origin.x, mini(origin.x + Level.CH, lv.w)):
 			var t := lv.cell(x, y)
+			if lv.painted and (t == Level.SOLID or t == Level.ONEWAY):
+				continue # drawn by the painted terrain
 			match t:
 				Level.SOLID, Level.CRACKED:
 					_solid(x, y, p, t == Level.CRACKED)
 				Level.BOUNCE:
-					_solid(x, y, p, false)
+					if not lv.painted:
+						_solid(x, y, p, false)
 					_bounce(x, y, p)
 				Level.RICOCHET:
 					_ricochet(x, y, p)

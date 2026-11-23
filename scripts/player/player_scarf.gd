@@ -4,7 +4,7 @@ extends Node2D
 ## Drawn unscaled so the rope lives in world space.
 
 const N := 9
-const SEG := 4.2
+const SEG := 5.6
 var player: Player
 var pts: Array[Vector2] = []
 var prev: Array[Vector2] = []
@@ -20,7 +20,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	var p := player
-	var anchor := p.global_position + Vector2(-p.facing * 1.5, -11.0 * p.gdir)
+	var anchor := p.global_position + Vector2(-p.facing * 2.0, -21.0 * p.gdir)  # neck of the 1.45x art
 	pts[0] = anchor
 	var wind := Vector2(sin(p.t * 1.7) * 18.0 - p.facing * 10.0, -6.0 * p.gdir)
 	for i in range(1, N):
@@ -60,7 +60,7 @@ func _draw() -> void:
 		return
 	var inv := global_transform.affine_inverse()
 	for i in range(N - 1):
-		var w := lerpf(4.0, 1.5, float(i) / N)
+		var w := lerpf(5.5, 2.0, float(i) / N)
 		var c := Palettes.SCARF.darkened(0.15 * float(i) / N)
 		draw_line(inv * pts[i], inv * pts[i + 1], c, w, true)
-	draw_circle(inv * pts[0], 3.2, Palettes.SCARF)
+	draw_circle(inv * pts[0], 4.4, Palettes.SCARF)

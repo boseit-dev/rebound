@@ -22,6 +22,7 @@ var pal: Dictionary
 var style := ""
 var markers: Array = [] # {ch, cell: Vector2i, pos: Vector2, params: Dictionary, index}
 var chunks := {}
+var painted := false # static terrain comes from tools/paint/terrain.py images
 var _cracked_shapes := {}
 var _static: StaticBody2D
 var _oneway: StaticBody2D
@@ -220,6 +221,7 @@ func _merge_rects(types: Array) -> Array:
 # ---------------------------------------------------------------- visuals
 
 func _build_chunks() -> void:
+	_load_painted()
 	for cy in range(0, ceili(float(h) / CH)):
 		for cx in range(0, ceili(float(w) / CH)):
 			var tc := TileChunk.new()
@@ -227,6 +229,37 @@ func _build_chunks() -> void:
 			tc.origin = Vector2i(cx * CH, cy * CH)
 			add_child(tc)
 			chunks[Vector2i(cx, cy)] = tc
+
+
+## Painted terrain chunks (48 px per tile) plus flat fills for buried rock. Falls back to code-drawn tiles.
+func _load_painted() -> void:
+	var dir := "res://assets/art/%s/terrain/" % rid
+	if not FileAccess.file_exists(dir + "terrain.json"):
+		return
+	var info = JSON.parse_string(FileAccess.get_file_as_string(dir + "terrain.json"))
+	if not (info is Dictionary):
+		return
+	painted = true
+	var k := float(T) / float(info.px)
+	var span := float(info.chunk) * T
+	for c in info.paint:
+		var path := dir + "t_%d_%d.png" % [int(c[0]), int(c[1])]
+		if not ResourceLoader.exists(path):
+			continue
+		var sp := Sprite2D.new()
+		sp.texture = load(path)
+		sp.centered = false
+		sp.scale = Vector2(k, k)
+		sp.position = Vector2(c[0], c[1]) * span
+		sp.z_index = -1
+		add_child(sp)
+	for c in info.deep:
+		var r := Rect2(Vector2(c[0], c[1]) * span, Vector2(span, span))
+		var poly := Polygon2D.new()
+		poly.color = Color(info.deep_color)
+		poly.polygon = PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
+		poly.z_index = -1
+		add_child(poly)
 
 
 func _build_strips() -> void:

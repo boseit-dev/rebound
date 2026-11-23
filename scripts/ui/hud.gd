@@ -112,29 +112,35 @@ func _draw_hud() -> void:
 	var n := draw_node
 	# hearts
 	var hearts := int(ceil(p.hp_max / float(Game.HEART)))
+	# backing plate (design bible: slate panel with a thin gold edge)
+	var pw := maxf(hearts * 36.0, Game.max_cells() * 30.0 if p.engine_on() else 0.0) + 28.0
+	var plate_h := 124.0 if p.engine_on() else 56.0
+	var plate := PackedVector2Array([Vector2(10, 10), Vector2(pw, 10), Vector2(pw + 16, 26), Vector2(pw + 16, plate_h), Vector2(26, plate_h), Vector2(10, plate_h - 16)])
+	n.draw_colored_polygon(plate, Color(0.08, 0.09, 0.15, 0.55))
+	n.draw_polyline(plate + PackedVector2Array([plate[0]]), Color(UiKit.GOLD, 0.45), 1.5, true)
 	for i in hearts:
-		var c := Vector2(30 + i * 28, 30)
+		var c := Vector2(34 + i * 36, 34)
 		var fill := clampf((shown_hp - i * Game.HEART) / Game.HEART, 0, 1)
-		_heart(c, 1.0, Color(0.1, 0.06, 0.08, 0.7), true)
+		_heart(c, 1.5, Color(0.1, 0.06, 0.08, 0.7), true)
 		if fill > 0.0:
-			_heart(c, 1.0, Color("ff6a6a") if fill >= 1.0 else Color("ff9a8a"), false, fill)
-		_heart(c, 1.0, Color(1, 0.9, 0.85, 0.7), true, 1.0, true)
+			_heart(c, 1.5, Color("ff6a6a") if fill >= 1.0 else Color("ff9a8a"), false, fill)
+		_heart(c, 1.5, Color(1, 0.9, 0.85, 0.7), true, 1.0, true)
 	# rebound cells
 	if p.engine_on():
 		var cells := Game.max_cells()
 		var e := p.energy
 		var oc := p.overcharged()
 		for i in cells:
-			var c := Vector2(32 + i * 26, 64)
+			var c := Vector2(34 + i * 30, 72)
 			var f := clampf((e - i * Game.CELL) / Game.CELL, 0, 1)
-			var pts := _hex(c, 10)
+			var pts := _hex(c, 12)
 			n.draw_colored_polygon(pts, Color(0.05, 0.1, 0.16, 0.8))
 			if f > 0.0:
 				var col := Palettes.OVERCHARGE if oc else Palettes.ENERGY
-				var inner := _hex(c, 10.0 * (0.35 + 0.65 * f))
+				var inner := _hex(c, 12.0 * (0.35 + 0.65 * f))
 				n.draw_colored_polygon(inner, Color(col, 0.5 + 0.5 * f))
 				if f >= 1.0:
-					n.draw_circle(c, 13 + sin(t * 4.0 + i) * 1.5, Color(col, 0.12))
+					n.draw_circle(c, 15 + sin(t * 4.0 + i) * 1.5, Color(col, 0.12))
 					n.draw_colored_polygon(_hex(c, 4), Color(1, 1, 1, 0.85))
 			n.draw_polyline(pts + PackedVector2Array([pts[0]]), Color(Palettes.ENERGY, 0.75), 1.5, true)
 		# ability glyphs
@@ -147,11 +153,11 @@ func _draw_hud() -> void:
 				ready = e >= Game.CELL
 			elif id == "overcharge":
 				ready = e >= p.max_energy() - 1.0 or oc
-			var gc := Vector2(x + 10, 94)
-			n.draw_circle(gc, 10, Color(0.05, 0.08, 0.12, 0.75))
-			n.draw_arc(gc, 10, 0, TAU, 20, Color(UiKit.GOLD, 0.8 if ready else 0.25), 1.5, true)
-			_glyph(id, gc, Color(1, 1, 1, 0.95) if ready else Color(1, 1, 1, 0.3))
-			x += 26.0
+			var gc := Vector2(x + 12, 104)
+			n.draw_circle(gc, 12, Color(0.05, 0.08, 0.12, 0.75))
+			n.draw_arc(gc, 12, 0, TAU, 20, Color(UiKit.GOLD, 0.8 if ready else 0.25), 1.5, true)
+			_glyph(id, gc, Color(1, 1, 1, 0.95) if ready else Color(1, 1, 1, 0.3), 1.2)
+			x += 30.0
 	# aether + objective
 	var ae := str(int(Game.data.aether))
 	n.draw_colored_polygon(PackedVector2Array([Vector2(vs.x - 30, 20), Vector2(vs.x - 24, 28), Vector2(vs.x - 30, 36), Vector2(vs.x - 36, 28)]), Color("ffd98a"))
