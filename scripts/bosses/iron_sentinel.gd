@@ -118,41 +118,6 @@ func damage_mult(at: Vector2, kind: String) -> float:
 	return 0.6 if near_core else 0.35
 
 
-const INK := Color("17131c")
-
-
-func _slab(pts: PackedVector2Array, col: Color) -> void:
-	# carved plate: lit at the top, shadowed at the bottom, inked outline
-	var y0 := INF
-	var y1 := -INF
-	for q in pts:
-		y0 = minf(y0, q.y)
-		y1 = maxf(y1, q.y)
-	var cols := PackedColorArray()
-	for q in pts:
-		cols.append(col.lightened(0.16).lerp(col.darkened(0.35), (q.y - y0) / maxf(1.0, y1 - y0)))
-	draw_polygon(pts, cols)
-	draw_polyline(pts + PackedVector2Array([pts[0]]), INK, 3.0, true)
-
-
-func _limb(a: Vector2, b: Vector2, w: float, col: Color) -> void:
-	draw_line(a, b, INK, w + 5.0)
-	draw_line(a, b, col, w)
-	draw_line(a + Vector2(0, -w * 0.25), b + Vector2(0, -w * 0.25), col.lightened(0.18), w * 0.3)
-
-
-func _ball(c: Vector2, r: float, col: Color) -> void:
-	draw_circle(c, r + 2.5, INK)
-	draw_circle(c, r, col.darkened(0.2))
-	draw_circle(c + Vector2(r * 0.2, -r * 0.25), r * 0.7, col)
-	draw_circle(c + Vector2(r * 0.35, -r * 0.4), r * 0.25, col.lightened(0.3))
-
-
-func _glow(c: Vector2, r: float, col: Color, k: float) -> void:
-	for i in 4:
-		draw_circle(c, r * (1.0 + i * 0.6), Color(col, 0.16 * k / (i + 1)))
-
-
 func _draw() -> void:
 	var stone := Color("8a8278")
 	var iron := Color("4e4a56")

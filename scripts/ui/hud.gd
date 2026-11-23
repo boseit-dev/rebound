@@ -13,6 +13,7 @@ var card_sub := ""
 var card_t := -1.0
 var boss_ref: Boss
 var boss_vis := 0.0
+var boss_trail := 0.0 # lagging "damage taken" segment of the boss bar
 var boss_card := ["", ""]
 var boss_card_t := -1.0
 var toast_text := ""
@@ -43,6 +44,7 @@ func _process(delta: float) -> void:
 	toast_t -= delta
 	banner_t -= delta
 	boss_vis = move_toward(boss_vis, 1.0 if is_instance_valid(boss_ref) else 0.0, delta * 2.0)
+	boss_trail = move_toward(boss_trail, float(boss_ref.hp) / boss_ref.max_hp if is_instance_valid(boss_ref) else 0.0, delta * 0.25)
 	var p: Player = world.player
 	shown_hp = float(p.hp) if shown_hp < 0.0 else move_toward(shown_hp, p.hp, delta * 12.0)
 	combo_show = move_toward(combo_show, 1.0 if p.combo >= 2 else 0.0, delta * 5.0)
@@ -181,7 +183,13 @@ func _draw_hud() -> void:
 	if Game.boss_done(world.region.get("boss", "")):
 		obj = world.region.get("objective_after", "Find the way onward.")
 	if obj != "":
-		_text(Vector2(vs.x - 20, 58), obj, 13, Color(1, 1, 1, 0.65), Game.font_italic, HORIZONTAL_ALIGNMENT_RIGHT, 0)
+		# quest plate: readable on any background, gold tick marks it as the current goal
+		var ow := Game.font_body.get_string_size(obj, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+		var orr := Rect2(vs.x - ow - 40, 44, ow + 28, 22)
+		n.draw_rect(orr, Color(0.05, 0.06, 0.1, 0.62))
+		n.draw_rect(Rect2(orr.position, Vector2(3, orr.size.y)), UiKit.GOLD)
+		n.draw_colored_polygon(PackedVector2Array([orr.position + Vector2(12, 7), orr.position + Vector2(16, 11), orr.position + Vector2(12, 15), orr.position + Vector2(8, 11)]), Color(UiKit.GOLD, 0.9))
+		_text(Vector2(vs.x - 20, 60), obj, 13, Color(1, 0.97, 0.9, 0.92), Game.font_body, HORIZONTAL_ALIGNMENT_RIGHT, 0, false)
 	if Game.settings.show_timer:
 		_text(Vector2(vs.x - 20, 78), Game.format_time(float(Game.data.playtime)), 13, Color(1, 1, 1, 0.55), Game.font_body, HORIZONTAL_ALIGNMENT_RIGHT, 0)
 	# chain meter
@@ -217,12 +225,25 @@ func _draw_hud() -> void:
 			ratio = float(b.hp) / b.max_hp
 			nm = b.display_name
 			phases = b.phase_at
-		_text(Vector2(vs.x * 0.5, by - 10), nm.to_upper(), 16, Color(UiKit.GOLD, a), Game.font_title, HORIZONTAL_ALIGNMENT_CENTER, 0)
-		n.draw_rect(Rect2(bx - 2, by - 2, bw + 4, 12), Color(0, 0, 0, 0.6 * a))
-		n.draw_rect(Rect2(bx, by, bw * ratio, 8), Color(0.9, 0.35, 0.3, a))
-		n.draw_rect(Rect2(bx, by, bw * ratio, 3), Color(1, 0.7, 0.6, a))
+		# name flanked by gold rules
+		var nw := Game.font_title.get_string_size(nm.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+		_text(Vector2(vs.x * 0.5, by - 12), nm.to_upper(), 17, Color(UiKit.GOLD, a), Game.font_title, HORIZONTAL_ALIGNMENT_CENTER, 0)
+		for sd in [-1.0, 1.0]:
+			var x0: float = vs.x * 0.5 + sd * (nw * 0.5 + 12)
+			n.draw_line(Vector2(x0, by - 18), Vector2(x0 + sd * 90, by - 18), Color(UiKit.GOLD, 0.5 * a), 1.5)
+		# framed bar: damage first flashes white, then a pale trail drains after the real value
+		boss_trail = ratio if boss_trail < ratio else boss_trail
+		n.draw_rect(Rect2(bx - 4, by - 4, bw + 8, 18), Color(0.03, 0.03, 0.06, 0.8 * a))
+		n.draw_rect(Rect2(bx, by, bw * boss_trail, 10), Color(1, 0.92, 0.8, 0.75 * a))
+		n.draw_rect(Rect2(bx, by, bw * ratio, 10), Color(0.78, 0.2, 0.2, a))
+		n.draw_rect(Rect2(bx, by, bw * ratio, 4), Color(1, 0.5, 0.42, a))
+		n.draw_rect(Rect2(bx - 4, by - 4, bw + 8, 18), Color(UiKit.GOLD, 0.7 * a), false, 1.5)
+		for ex in [bx - 4, bx + bw + 4]:
+			n.draw_colored_polygon(PackedVector2Array([Vector2(ex, by - 3), Vector2(ex + 7, by + 5), Vector2(ex, by + 13), Vector2(ex - 7, by + 5)]), Color(UiKit.GOLD, a))
 		for ph in phases:
-			n.draw_line(Vector2(bx + bw * float(ph), by - 3), Vector2(bx + bw * float(ph), by + 11), Color(1, 1, 1, 0.7 * a), 2)
+			var px: float = bx + bw * float(ph)
+			n.draw_line(Vector2(px, by), Vector2(px, by + 10), Color(0, 0, 0, 0.6 * a), 2)
+			n.draw_colored_polygon(PackedVector2Array([Vector2(px, by - 9), Vector2(px + 4, by - 5), Vector2(px, by - 1), Vector2(px - 4, by - 5)]), Color(UiKit.GOLD, a))
 	# region card
 	if card_t > 0.0:
 		var a := clampf(minf(card_t, 4.5 - card_t) * 1.5, 0, 1)
@@ -283,13 +304,29 @@ func _ability_card(vs: Vector2) -> void:
 
 func _key_strip(vs: Vector2) -> void:
 	# always-on reminder of the controls; ability keys appear once that ability is unlocked
-	var parts := ["%s/%s move" % [Game.key_name("move_left"), Game.key_name("move_right")], "%s jump" % Game.key_name("jump"), "%s attack" % Game.key_name("attack")]
+	var parts := [["%s/%s" % [Game.key_name("move_left"), Game.key_name("move_right")], "move"], [Game.key_name("jump"), "jump"], [Game.key_name("attack"), "attack"]]
 	for pair in [["dash", "dash"], ["parry", "parry"], ["bounce", "rebound"]]:
 		if Game.has_ability(pair[0]):
-			parts.append("%s %s" % [Game.key_name(pair[1]), Game.ABILITIES[pair[0]].name.to_lower() if pair[0] == "bounce" else pair[0]])
-	parts.append("%s use" % Game.key_name("interact"))
-	parts.append("Esc help")
-	_text(Vector2(vs.x - 14, vs.y - (40 if boss_ref else 12)), "   ".join(parts), 12, Color(1, 1, 1, 0.55), Game.font_body, HORIZONTAL_ALIGNMENT_RIGHT, 0)
+			parts.append([Game.key_name(pair[1]), Game.ABILITIES[pair[0]].name.to_lower() if pair[0] == "bounce" else pair[0]])
+	parts.append([Game.key_name("interact"), "use"])
+	parts.append(["Esc", "help"])
+	# keycap chips, laid out right to left; during a boss fight the bar owns the bottom edge,
+	# so the strip moves under the quest line
+	var f := Game.font_body
+	var y := (88.0 if not Game.settings.show_timer else 104.0) if boss_ref else vs.y - 12.0
+	var x := vs.x - 14.0
+	parts.reverse()
+	for pr in parts:
+		var lw := f.get_string_size(pr[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+		x -= lw
+		_text(Vector2(x, y), pr[1], 11, Color(1, 1, 1, 0.6), f, HORIZONTAL_ALIGNMENT_LEFT, -1, true)
+		var kw := maxf(16.0, Game.font_bold.get_string_size(pr[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 8)
+		x -= kw + 4
+		var kr := Rect2(x, y - 12, kw, 16)
+		draw_node.draw_rect(kr, Color(0.05, 0.06, 0.1, 0.7))
+		draw_node.draw_rect(kr, Color(UiKit.GOLD, 0.55), false, 1)
+		_text(Vector2(kr.get_center().x, y), pr[0], 11, Color(1, 0.95, 0.82, 0.95), Game.font_bold, HORIZONTAL_ALIGNMENT_CENTER, 0, false)
+		x -= 14.0
 
 
 func _hex(c: Vector2, r: float) -> PackedVector2Array:

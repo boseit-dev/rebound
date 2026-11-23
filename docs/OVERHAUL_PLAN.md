@@ -118,4 +118,15 @@ User play-test fixes and combat feel (same day, user playing in Chrome):
 - Banner text overflowed its box ("Out of hearts"). The box now grows to fit and wraps long text. Not seen in the browser (no quick way to trigger a banner there).
 - Combat feel: the camera kicks in the direction of each hit, harder on the third combo hit, charged slash and dash attack, and those finishers knock enemies 1.8× further. Kills freeze for 0.1 s with a small zoom pulse, a white ring and sparks. An attack pressed during a swing is buffered for 0.18 s instead of dropped. Not seen in motion yet.
 
+Forge Titan and HUD pass (same day):
+- The Sentinel's drawing kit (`_slab`, `_limb`, `_ball`, `_glow`, inked outlines) moved into the `Boss` base class for every boss.
+- Forge Titan redrawn with it: contact shadow, plated legs, a riveted furnace hull, heat seams that brighten each phase and go white-hot on overheat, chimneys with ember mouths, a grilled helm with burning eyes, a framed furnace door that swings open, a resting off-arm, and a jointed hammer arm with a glowing strike face. Seen in captured frames (normal zoom and a wide shot).
+- HUD:
+  - Boss bar: gold frame, diamond end caps, gold phase markers, the name between gold rules, and a pale trail that drains after damage.
+  - The quest line sits on a dark plate with a gold tick, in the upright body font.
+  - The key strip is keycap chips; during boss fights it moves under the quest line (it overlapped the boss bar).
+  - Seen in a captured frame; the damage trail has not been seen in motion.
+- New `tests/capture.tscn` renders a boss fight to a PNG in an off-screen, unfocused window: region, output path, phase and wait time, plus an optional zoom for a wide shot. Use it when the browser pane is hidden.
+- Not yet: Hollow Stag and Fractured Heart redraws.
+
 Each phase ends with: launch, error check, gameplay test, visual comparison with `DESIGN_BIBLE.md`, notes here, and a Git checkpoint.
