@@ -22,7 +22,7 @@ var banner_body := ""
 var banner_t := 0.0
 var ability_id := ""
 var ability_t := -1.0
-var shown_hp := 0.0
+var shown_hp := -1.0 # snaps to real HP on the first frame
 var combo_show := 0.0
 
 
@@ -44,7 +44,7 @@ func _process(delta: float) -> void:
 	banner_t -= delta
 	boss_vis = move_toward(boss_vis, 1.0 if is_instance_valid(boss_ref) else 0.0, delta * 2.0)
 	var p: Player = world.player
-	shown_hp = move_toward(shown_hp, p.hp, delta * 12.0)
+	shown_hp = float(p.hp) if shown_hp < 0.0 else move_toward(shown_hp, p.hp, delta * 12.0)
 	combo_show = move_toward(combo_show, 1.0 if p.combo >= 2 else 0.0, delta * 5.0)
 	if ability_t >= 0.0:
 		ability_t += delta
