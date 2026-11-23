@@ -61,7 +61,7 @@ def wfbm(X, Y, period, seed, octaves=4):
 
 
 # ---------------------------------------------------------------- painting one chunk
-def paint_chunk(rows, cx, cy, st, seed):
+def _tiles(rows, cx, cy):
     th, tw = len(rows), len(rows[0])
     x0t, y0t = cx * CH - M, cy * CH - M
     nt = CH + 2 * M
@@ -80,6 +80,20 @@ def paint_chunk(rows, cx, cy, st, seed):
                 c = rows[y][x]
             tiles[j, i] = 1.0 if c in SOLID_CH else 0.0
             ledge[j, i] = 1.0 if c in LEDGE_CH else 0.0
+    return tiles, ledge
+
+
+def is_deep(rows, cx, cy):
+    tiles, ledge = _tiles(rows, cx, cy)
+    # the whole margin must be rock, so painted neighbours have room to fade into the flat fill
+    return tiles.min() > 0 and not ledge[M:M + CH, M:M + CH].any()
+
+
+def paint_chunk(rows, cx, cy, st, seed, deep_nb=None):
+    """deep_nb: 3x3 bools, True where the neighbouring chunk is drawn as a flat deep fill."""
+    tiles, ledge = _tiles(rows, cx, cy)
+    x0t, y0t = cx * CH - M, cy * CH - M
+    nt = CH + 2 * M
     n = nt * PX
     big = np.kron(tiles, np.ones((PX, PX), F))
     Y, X = np.mgrid[0:n, 0:n].astype(F)
@@ -129,7 +143,17 @@ def paint_chunk(rows, cx, cy, st, seed):
     stone = pk.fade_to(stone, st["moss"], np.clip(mossy * (mortar * 0.8 + 0.35), 0, 1) * 0.8)
     # depth: a smooth fade into dark rock so only the lit rim of the world carries detail
     deep_t = ndimage.gaussian_filter(np.clip((np.minimum(dist, up + 10) - 36) / 170, 0, 1), 18)
-    full = ndimage.gaussian_filter(np.clip((np.minimum(dist, up + 10) - 150) / 70, 0, 1), 10)
+    full = ndimage.gaussian_filter(np.clip((np.minimum(dist, up + 10) - 120) / 130, 0, 1), 16)
+    # fade into neighbouring flat deep chunks so their shared edge has no seam
+    if deep_nb is not None and deep_nb.any():
+        dm = np.zeros((n, n), bool)
+        a, b = M * PX, (M + CH) * PX
+        spans = [(0, a), (a, b), (b, n)]
+        for j in range(3):
+            for i in range(3):
+                if deep_nb[j, i] and (i, j) != (1, 1):
+                    dm[spans[j][0]:spans[j][1], spans[i][0]:spans[i][1]] = True
+        full = np.maximum(full, np.clip(1 - ndimage.distance_transform_edt(~dm).astype(F) / 140, 0, 1) ** 1.5)
     stone = pk.fade_to(stone, st["deep"], np.maximum(np.clip(deep_t * 0.95, 0, 0.82), full)[..., None])  # reaches the flat deep fill exactly
     # soil band and grass cap under every top surface
     soil_t = np.clip(1 - (up - 10) / 26, 0, 1) * (up > 0)
@@ -214,8 +238,7 @@ def paint_chunk(rows, cx, cy, st, seed):
     s0 = M * PX
     out = img[s0: s0 + CH * PX, s0: s0 + CH * PX]
     sub_tiles = tiles[M: M + CH, M: M + CH]
-    near = tiles[M - 1: M + CH + 1, M - 1: M + CH + 1]
-    kind = "deep" if near.min() > 0 and not ledge[M:M + CH, M:M + CH].any() else ("empty" if out[..., 3].max() < 0.01 else "paint")
+    kind = "deep" if tiles.min() > 0 and not ledge[M:M + CH, M:M + CH].any() else ("empty" if out[..., 3].max() < 0.01 else "paint")
     return out, kind
 
 
@@ -232,9 +255,14 @@ def main():
         if f.startswith("t_") and f.endswith(".png"):
             os.remove(os.path.join(outdir, f))
     info = {"px": PX, "chunk": CH, "deep_color": "#%02x%02x%02x" % tuple(int(c * 255) for c in st["deep"][:3]), "paint": [], "deep": []}
-    for cy in range((m.h + CH - 1) // CH):
-        for cx in range((m.w + CH - 1) // CH):
-            img, kind = paint_chunk(rows, cx, cy, st, 7)
+    ncy, ncx = (m.h + CH - 1) // CH, (m.w + CH - 1) // CH
+    deep = np.zeros((ncy + 2, ncx + 2), bool)
+    for cy in range(ncy):
+        for cx in range(ncx):
+            deep[cy + 1, cx + 1] = is_deep(rows, cx, cy)
+    for cy in range(ncy):
+        for cx in range(ncx):
+            img, kind = paint_chunk(rows, cx, cy, st, 7, deep[cy:cy + 3, cx:cx + 3])
             if kind == "paint":
                 pk.save(img, os.path.join(outdir, f"t_{cx}_{cy}.png"))
                 info["paint"].append([cx, cy])

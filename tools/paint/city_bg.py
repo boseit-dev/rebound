@@ -402,26 +402,59 @@ def bridge(layer, rng, y, x0, x1, broken_at):
 
 
 def tree(w, h, rng, dark=GRASS_DARK, mid=GRASS, light=GRASS_LIGHT):
-    """Canopy built from individually lit leaf clumps (light from upper right), gnarled trunk."""
+    """Branching trunk; canopy of separate leaf masses at the branch tips, each lit from the upper right
+    with darker undersides and sky gaps between masses. Painted on a padded canvas, cropped to content."""
+    w0 = w
+    w, h = int(w * 1.8), int(h * 1.3)
     img = pk.canvas(w, h)
-    cx = w * 0.5
-    trunk = pk.poly_mask(w, h, [[(cx - w * 0.05, h), (cx - w * 0.02, h * 0.55), (cx - w * 0.16, h * 0.32), (cx - w * 0.1, h * 0.3),
-                                  (cx + w * 0.01, h * 0.48), (cx + w * 0.14, h * 0.3), (cx + w * 0.18, h * 0.33), (cx + w * 0.04, h * 0.58), (cx + w * 0.06, h)]])
-    bark = pk.shade(np.broadcast_to(rgb("6a5248")[:3], (h, w, 3)).copy(), (pk.fbm(w, h, 10, rng, 3, wrap_x=False, aspect=0.3) - 0.5) * 0.6)
+    segs, tips = [], []
+
+    def grow(x, y, ang, ln, wd, depth):
+        x2, y2 = x + np.cos(ang) * ln, y - np.sin(ang) * ln
+        segs.append((x, y, x2, y2, wd))
+        if depth == 0:
+            tips.append((x2, y2))
+            return
+        for k in range(2 if depth < 3 else 3):
+            spread = rng.uniform(0.3, 0.55) * (1 if k % 2 else -1) + (0 if k < 2 else rng.normal(0, 0.15))
+            grow(x2, y2, ang + spread, ln * rng.uniform(0.62, 0.78), wd * 0.62, depth - 1)
+
+    grow(w * 0.5, h, np.pi / 2 + rng.normal(0, 0.06), h * 0.26, w0 * 0.075, 3)
+
+    def bark_draw(d, ss):
+        for (x, y, x2, y2, wd) in segs:
+            d.line([(x * ss, y * ss), (x2 * ss, y2 * ss)], fill=255, width=max(1, int(wd * ss)))
+            r = wd * ss * 0.5
+            d.ellipse([x2 * ss - r, y2 * ss - r, x2 * ss + r, y2 * ss + r], fill=255)
+    trunk = pk.draw_mask(w, h, bark_draw)
+    bark = pk.shade(np.broadcast_to(rgb("5e473f")[:3], (h, w, 3)).copy(), (pk.fbm(w, h, 10, rng, 3, wrap_x=False, aspect=0.3) - 0.5) * 0.6)
     pk.over(img, bark, trunk)
-    pk.over(img, rgb("b8967a"), pk.edge_light(trunk, -1, 0, 1.5) * 0.6)
+    pk.over(img, rgb("b8967a"), pk.edge_light(trunk, 1, -1, 1.5) * 0.55)
     yy, xx = np.mgrid[0:h, 0:w].astype(F)
-    clumps = [(cx + rng.normal(0, w * 0.2), h * 0.32 + rng.normal(0, h * 0.1), rng.uniform(0.045, 0.1) * w) for _ in range(70)]
-    leafn = pk.fbm(w, h, max(4, w // 10), rng, 3, wrap_x=False)
-    clumps.sort(key=lambda c: c[1] - c[0] * 0.2)  # back/upper-left first so lit clumps overlap
-    for (x, y, r) in clumps:
-        d = np.sqrt((xx - x) ** 2 + (yy - y) ** 2)
-        m = np.clip((r * (0.8 + leafn * 0.45) - d) / 1.0, 0, 1)
-        lt = np.clip(((xx - x) * 0.6 - (yy - y) * 0.8) / r * 0.5 + 0.5, 0, 1) * (0.75 + leafn * 0.4)
-        col = pk.mixc(dark[:3], mid[:3], lt[..., None] * 1.1)
-        col = pk.fade_to(col, light, np.clip(lt - 0.72, 0, 1) * 2.5)
-        pk.over(img, col, m)
-    return img
+    leafn = pk.fbm(w, h, max(6, w // 6), rng, 2, wrap_x=False)
+    order = sorted(tips, key=lambda t: rng.random())
+    for (tx, ty) in order:
+        R = rng.uniform(0.13, 0.19) * w0
+        mass = np.zeros((h, w), F)
+        hl = np.zeros((h, w), F)
+        for _ in range(26):
+            a_ = rng.uniform(0, 2 * np.pi)
+            rr = R * np.sqrt(rng.random()) * 0.8
+            x, y = tx + np.cos(a_) * rr, ty - R * 0.25 + np.sin(a_) * rr * 0.7
+            r = R * rng.uniform(0.28, 0.45)
+            d = np.sqrt((xx - x) ** 2 + (yy - y) ** 2)
+            m = np.clip(r * (0.85 + leafn * 0.35) - d, 0, 1)
+            # each clump's own sunlit cap (upper right)
+            hl = np.maximum(hl, m * np.clip(((xx - x) * 0.55 - (yy - y) * 0.85) / r, 0, 1))
+            mass = np.maximum(mass, m)
+        # big-form light across the whole mass, dark underside
+        form = np.clip(((xx - tx) * 0.5 - (yy - ty + R * 0.25) * 0.9) / R * 0.55 + 0.5, 0, 1)
+        lt = np.clip(form * 0.7 + hl * 0.45, 0, 1)
+        col = pk.mixc(dark[:3] * 0.8, mid[:3], lt[..., None])
+        col = pk.fade_to(col, light, np.clip(lt - 0.7, 0, 1) * 2.4)
+        pk.over(img, col, mass)
+    ys, xs = np.nonzero(img[..., 3] > 0.01)
+    return img[ys.min():, xs.min():xs.max() + 1]
 
 
 LAYERS = [  # name, parallax factor (x), vertical factor

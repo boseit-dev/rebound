@@ -75,4 +75,13 @@ Known issue: one hard vertical edge where a painted chunk meets a flat deep chun
 
 Next: hand play-test the new layout (needs the browser pane visible); better trees in the near parallax layer; a Sentinel intro beat.
 
+Polish pass (same day):
+- Terrain seam fixed: a chunk is drawn as a flat deep fill only when its whole 3-tile margin is rock, and painted chunks fade into neighbouring deep fills. Seen in the overview image, smooth.
+- Near-layer trees repainted: branching trunks with separate leaf masses lit from the upper right (no more blobs). Seen in the web build at the start.
+- Foreground foliage repainted as a leafy dark silhouette. It now scrolls with horizontal parallax only (vertical parallax lifted a piece into the playfield during the arena pan) and is kept off cliff edges.
+- Sentinel waking intro: it starts knelt and dormant with its eye and core dark, then its eye kindles and it rises with a dust burst and a core flare before the roar and title card. New headless tests check that it starts dormant and that entering the arena wakes it (41 tests pass).
+- Not seen: the waking animation itself. The browser pane was hidden (about 1 fps), so movement input did not register and the arena intro could not be watched.
+
+Next: hand play-test with the pane visible (layout plus the Sentinel intro); then Phase 3 movement/combat feel and painted Sentinel art.
+
 Each phase ends with: launch, error check, gameplay test, visual comparison with `DESIGN_BIBLE.md`, notes here, and a Git checkpoint.

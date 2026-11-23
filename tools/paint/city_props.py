@@ -274,9 +274,15 @@ def fg_foliage(rng):
     """Foreground silhouette: dark leaves and grass blades, lit only at the tips."""
     w, h = 420, 220
     img = pk.canvas(w, h)
-    t = cb.tree(w, int(h * 1.6), rng, dark=rgb("1d1a28"), mid=rgb("2c3036"), light=rgb("4c5a48"))
-    t = t[int(h * 0.15): int(h * 0.15) + h]
-    img = t.copy()
+    yy, xx = np.mgrid[0:h, 0:w].astype(F)
+    leafn = pk.fbm(w, h, 60, rng, 2, wrap_x=False)  # fine noise breaks the clump outlines into leaves
+    for _ in range(60):  # low leafy mass: clumps rising from the bottom, lit only on their upper-right rims
+        x, r = rng.uniform(0, w), rng.uniform(18, 42)
+        y = h - rng.uniform(0.25, 0.75) * h * (1 - abs(x / w - 0.5))
+        d = np.sqrt((xx - x) ** 2 + (yy - y) ** 2)
+        m = np.clip(r * (0.75 + leafn * 0.5) - d, 0, 1)
+        lt = np.clip(((xx - x) * 0.55 - (yy - y) * 0.85) / r - 0.55, 0, 1) * 2
+        pk.over(img, pk.mixc(rgb("1d1a28")[:3], rgb("4c5a48")[:3], lt[..., None]), m)
     blades = m_(w, h, lambda d, s: [d.polygon([((x - 3) * s, h * s), ((x + rng.normal(0, 18)) * s, (h - rng.uniform(60, 190)) * s), ((x + 3) * s, h * s)], fill=255)
                                     for x in rng.uniform(0, w, 70)])
     pk.over(img, rgb("1c1a26"), blades)
@@ -359,7 +365,7 @@ def dress(rows, rng, sizes):
     x = 4
     while x < tw - 6:
         y = surface_y(rows, x)
-        if y is not None and rng.random() < 0.5:
+        if y is not None and flat(x - 4, x + 4, y) and rng.random() < 0.5:  # not at cliff edges, where it would hang over a gap
             add("fg_foliage" if rng.random() < 0.6 else "fg_rubble", x * T, (y + 6.2) * T, bool(rng.random() < 0.5), 40, 1.25)
         x += int(rng.integers(14, 24))
     return out

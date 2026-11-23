@@ -122,6 +122,7 @@ func _draw() -> void:
 	var iron := Color("56525a")
 	var moss: Color = level.pal.top
 	var k := 30.0 if st == "kneel" else 0.0
+	k += (1.0 - wake) * 48.0 # dormant: knelt down, moss-grown
 	if dying:
 		k = minf(60.0, die_t * 40.0)
 	var sway := sin(walk_phase) * 4.0
@@ -146,6 +147,7 @@ func _draw() -> void:
 	var open := st == "kneel"
 	var charging := st == "volley"
 	var cc := Color("ffb070") if not open else Color("ff7060")
+	cc = Color("3a3438").lerp(cc, wake)
 	draw_circle(core, 20, iron.darkened(0.3))
 	if open:
 		draw_circle(core, 18 + sin(t * 10.0) * 2.0, Color(cc, 0.5))
@@ -160,6 +162,7 @@ func _draw() -> void:
 	var hy := top - 36
 	draw_colored_polygon(PackedVector2Array([Vector2(-24, hy + 36), Vector2(-26, hy + 8), Vector2(0, hy - 6), Vector2(26, hy + 8), Vector2(24, hy + 36)]), iron)
 	var eye := Color("ffd070") if not open else Color("6a5a50")
+	eye = Color("2e2a2e").lerp(eye, clampf(wake * 1.6 - 0.3, 0.0, 1.0))
 	draw_rect(Rect2(-2, hy + 14, 24, 5), eye)
 	# back arm
 	draw_line(Vector2(-50, top + 14), Vector2(-62, top + 80), iron, 14)

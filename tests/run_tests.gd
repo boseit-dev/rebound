@@ -21,6 +21,7 @@ func _ready() -> void:
 	await _test_saves()
 	for i in Regions.COUNT:
 		await _test_region(i)
+	await _test_boss_intro()
 	await _test_movement()
 	print("tests: %d passed, %d failed" % [passes, fails])
 	get_tree().quit(1 if fails > 0 else 0)
@@ -129,6 +130,18 @@ func _test_region(i: int) -> void:
 	w.queue_free()
 	Engine.time_scale = 1.0
 	get_tree().paused = false
+	await _frames(2)
+
+
+func _test_boss_intro() -> void:
+	# entering the arena wakes the dormant Sentinel and starts the fight
+	var w := _make_world(0)
+	await _frames(20)
+	check(w.boss.wake == 0.0 and not w.boss.active, "sentinel starts dormant")
+	w.player.global_position = Vector2(w.arena.get_center().x - 60, w.arena.end.y - 30)
+	await get_tree().create_timer(4.5).timeout
+	check(w.boss.wake == 1.0 and w.boss.active, "arena intro wakes the sentinel (wake %.2f)" % w.boss.wake)
+	w.queue_free()
 	await _frames(2)
 
 

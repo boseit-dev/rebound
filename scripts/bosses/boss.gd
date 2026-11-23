@@ -26,6 +26,7 @@ var flash := 0.0
 var st := "idle"
 var st_t := 0.0
 var _touch_cd := 0.0
+var wake := 0.0 # 0 dormant, 1 awake; tweened up by the arena intro
 
 
 func setup(w, pos: Vector2, arena_rect: Rect2) -> void:
@@ -48,6 +49,7 @@ func _configure() -> void:
 
 func start() -> void:
 	active = true
+	wake = 1.0
 	set_state("intro_done")
 
 

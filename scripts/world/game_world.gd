@@ -530,9 +530,20 @@ func _start_boss() -> void:
 		arena_walls.add_child(cs)
 	add_child(arena_walls)
 	Audio.music("")
-	Audio.play("boss_roar")
 	camera.focus_point = boss.global_position + Vector2(0, -140)
+	# waking beat: the dormant guardian's eye kindles, then it rises shedding dust
+	await get_tree().create_timer(0.7).timeout
+	var tw := create_tween()
+	tw.tween_property(boss, "wake", 0.35, 0.5)
+	tw.tween_interval(0.25)
+	tw.tween_property(boss, "wake", 1.0, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await get_tree().create_timer(0.75).timeout
+	Audio.play("boss_roar")
 	shake(0.5)
+	var bp := boss.global_position
+	fx.burst(bp + Vector2(0, -8), Color(0.62, 0.56, 0.5, 0.8), 26, 220, 0.9, 5, 260, PI, -PI / 2)
+	fx.burst(bp + Vector2(0, -110), Color(0.55, 0.62, 0.35, 0.9), 14, 140, 1.1, 3, 420)
+	fxa.ring(bp + Vector2(0, -112), Color(1.0, 0.75, 0.4, 0.9), 90, 0.5, 5)
 	await get_tree().create_timer(1.0).timeout
 	hud.boss_title(boss.display_name, boss.subtitle)
 	await get_tree().create_timer(1.6).timeout
