@@ -1,0 +1,5 @@
+.godot/
+exports/web/*
+!exports/web/.gitkeep
+*.tmp
+.DS_Store
