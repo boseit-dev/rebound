@@ -119,6 +119,10 @@ func _arrive() -> void:
 		Game.set_flag("ev_" + ev)
 		await get_tree().create_timer(1.2).timeout
 		await story_event(ev)
+	if not Game.flag("seen_help"): # first time in the game: show the goal, controls and dangers once
+		Game.set_flag("seen_help")
+		await get_tree().create_timer(0.6).timeout
+		pause_menu.open("help")
 	if Game.boss_done("heart") and region_index == 3 and not Game.flag("escaped") and chase:
 		await get_tree().create_timer(1.0).timeout
 		_start_escape()
@@ -320,8 +324,12 @@ func player_attack(rect: Rect2, dmg: int, dir: Vector2, kind: String, hitset: Di
 		for r in h.hit_rects():
 			if rect.intersects(r):
 				hitset[id] = true
-				if h.take_hit(dmg, dir, kind, rect.intersection(r).get_center()):
+				var at := rect.intersection(r).get_center()
+				if h.take_hit(dmg, dir, kind, at):
 					hits += 1
+					# impact: white sparks thrown along the swing, and a quick ring
+					fxa.burst(at, Color(1, 0.95, 0.85), 9, 300, 0.22, 2.5, 0, 1.6, dir.angle() if dir != Vector2.ZERO else 0.0)
+					fxa.ring(at, Palettes.ENERGY_HOT, 24, 0.18, 4)
 				break
 	for s in get_tree().get_nodes_in_group("switch"):
 		if rect.grow(6).has_point(s.global_position):
@@ -620,6 +628,7 @@ func goto_region(i: int) -> void:
 
 func _on_player_died() -> void:
 	gravity_flip = false
+	Game.data.checkpoint = "" # out of hearts: the whole level starts over (found items stay found)
 	request_reload.emit()
 
 

@@ -152,7 +152,7 @@ func _build_collision() -> void:
 		_add_shape(_static, r)
 	# map sides: cell() already treats x outside the map as solid, so give it matching collision
 	for x in [-T, w * T]:
-		_add_shape(_static, Rect2(x, -20 * T, T, (h + 20) * T))
+		_add_shape(_static, Rect2(x, -200 * T, T, (h + 200) * T)) # tall enough that no launch clears them
 	# one-way ledges: thin shapes on the top of each run
 	for y in h:
 		var x := 0

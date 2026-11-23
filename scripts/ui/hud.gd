@@ -232,6 +232,7 @@ func _draw_hud() -> void:
 		_text(Vector2(vs.x * 0.5, 170), banner_body, 14, Color(1, 1, 1, 0.8 * a), Game.font_body, HORIZONTAL_ALIGNMENT_CENTER, 0)
 	if ability_t >= 0.0:
 		_ability_card(vs)
+	_key_strip(vs)
 
 
 func _ability_card(vs: Vector2) -> void:
@@ -256,6 +257,17 @@ func _ability_card(vs: Vector2) -> void:
 	_text(c + Vector2(0, 72 + lines.size() * 22 + 12), key, 15, Color(UiKit.GOLD, a), Game.font_bold, HORIZONTAL_ALIGNMENT_CENTER, 0)
 	if ability_t > 0.6:
 		_text(c + Vector2(0, vs.y * 0.5 - 30), "Press %s to continue" % Game.key_name("jump"), 13, Color(1, 1, 1, 0.5 + 0.3 * sin(t * 4.0)), Game.font_body, HORIZONTAL_ALIGNMENT_CENTER, 0)
+
+
+func _key_strip(vs: Vector2) -> void:
+	# always-on reminder of the controls; ability keys appear once that ability is unlocked
+	var parts := ["%s/%s move" % [Game.key_name("move_left"), Game.key_name("move_right")], "%s jump" % Game.key_name("jump"), "%s attack" % Game.key_name("attack")]
+	for pair in [["dash", "dash"], ["parry", "parry"], ["bounce", "rebound"]]:
+		if Game.has_ability(pair[0]):
+			parts.append("%s %s" % [Game.key_name(pair[1]), Game.ABILITIES[pair[0]].name.to_lower() if pair[0] == "bounce" else pair[0]])
+	parts.append("%s use" % Game.key_name("interact"))
+	parts.append("Esc help")
+	_text(Vector2(vs.x - 14, vs.y - (40 if boss_ref else 12)), "   ".join(parts), 12, Color(1, 1, 1, 0.55), Game.font_body, HORIZONTAL_ALIGNMENT_RIGHT, 0)
 
 
 func _hex(c: Vector2, r: float) -> PackedVector2Array:

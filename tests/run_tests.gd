@@ -22,6 +22,7 @@ func _ready() -> void:
 	for i in Regions.COUNT:
 		await _test_region(i)
 	await _test_boss_intro()
+	await _test_edges()
 	await _test_movement()
 	print("tests: %d passed, %d failed" % [passes, fails])
 	get_tree().quit(1 if fails > 0 else 0)
@@ -71,6 +72,7 @@ func _fresh_data(region: int) -> void:
 	Game.slot = 0
 	Game.data = Game.default_save()
 	Game.set_flag("engine")
+	Game.set_flag("seen_help")
 	for id in Story.SCENES.keys():
 		Game.set_flag("ev_" + id) # skip dialogue so physics keeps running
 	for a in Game.ABILITY_ORDER:
@@ -151,6 +153,112 @@ func _test_boss_intro() -> void:
 	await get_tree().create_timer(2.0).timeout
 	Input.action_release("move_left")
 	check(w.player.global_position.x > 0.0 and w.player.hp == hp0, "left map edge holds the player (x %.0f, hp %d)" % [w.player.global_position.x, w.player.hp])
+	w.queue_free()
+	await _frames(2)
+
+
+# ---------------------------------------------------------------- edge cases (try to break the player)
+
+func _stand(w: GameWorld, tx: int) -> Vector2:
+	# top-most floor in column tx that has air above it
+	var lv: Level = w.level
+	for ty in range(1, lv.h):
+		if lv.cell(tx, ty) == Level.SOLID and lv.cell(tx, ty - 1) == Level.EMPTY:
+			return Vector2(tx * Level.T + Level.T * 0.5, ty * Level.T - Player.HALF.y - 1)
+	return Vector2.ZERO
+
+
+func _embedded(w: GameWorld) -> bool:
+	return w.level.rect_has(w.player.hurt_rect().grow(-3), Level.SOLID)
+
+
+func _tap(action: String) -> void:
+	Input.action_press(action)
+	await _frames(2)
+	Input.action_release(action)
+	await _frames(2)
+
+
+func _test_edges() -> void:
+	var w := _make_world(0)
+	await _frames(20)
+	var p := w.player
+	var lv := w.level
+	var hp0 := p.hp
+	# 1. right map edge holds
+	p.global_position = _stand(w, lv.w - 3)
+	Input.action_press("move_right")
+	await get_tree().create_timer(1.2).timeout
+	Input.action_release("move_right")
+	check(p.global_position.x < lv.w * Level.T and p.hp == hp0, "edge: right map edge holds (x %.0f / %d, hp %d)" % [p.global_position.x, lv.w * Level.T, p.hp])
+	# 2. wall-jumping up the invisible left wall never escapes the map or hurts
+	p.global_position = _stand(w, 1)
+	await _frames(5)
+	Input.action_press("move_left")
+	for k in 25:
+		await _tap("jump")
+		await _frames(6)
+	Input.action_release("move_left")
+	await get_tree().create_timer(1.5).timeout
+	check(p.global_position.x > 0.0 and p.hp == hp0, "edge: jumping against the left wall stays in the map unhurt (x %.0f y %.0f hp %d)" % [p.global_position.x, p.global_position.y, p.hp])
+	# 3. Super Bounce straight up off the highest ground: may leave the top of the screen, never hurts
+	p.global_position = _stand(w, 4)
+	await _frames(5)
+	for k in 3:
+		p.energy = p.max_energy()
+		p._super_bounce({"x": 0.0, "up": true, "down": false})
+		await get_tree().create_timer(1.5).timeout
+	check(p.hp == hp0 and not _embedded(w), "edge: repeated Super Bounce upward is safe (y %.0f hp %d)" % [p.global_position.y, p.hp])
+	# 3b. flying high above the map (big launch) is not "out of bounds" while gravity points down
+	p.iframes = 0.0
+	p.global_position = Vector2(_stand(w, 40).x, -400)
+	p.velocity = Vector2.ZERO
+	await get_tree().create_timer(1.2).timeout
+	check(p.hp == hp0, "edge: being above the top of the map does not hurt (hp %d/%d)" % [p.hp, hp0])
+	# 4. tunnelling stress: huge launches and dashes from random open cells never embed Kael in rock
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var stuck := []
+	for k in 120:
+		var tx := rng.randi_range(2, lv.w - 3)
+		var ty := rng.randi_range(2, lv.h - 3)
+		if lv.cell(tx, ty) != Level.EMPTY or lv.cell(tx, ty - 1) != Level.EMPTY:
+			continue
+		p.global_position = Vector2(tx * Level.T + 16, ty * Level.T + 16)
+		p.state = Player.S.NORMAL
+		var dir := Vector2.from_angle(rng.randf() * TAU)
+		if k % 2 == 0:
+			p.velocity = dir * 2600.0
+			p.state = Player.S.BOUNCE
+			p.bounce_t = Player.BOUNCE_T
+		else:
+			p.dash_cd = 0.0
+			p._start_dash({"x": signf(dir.x), "up": dir.y < -0.4, "down": dir.y > 0.4})
+		await _frames(6)
+		if _embedded(w):
+			stuck.append(Vector2i(tx, ty))
+	check(stuck.is_empty(), "edge: no launch or dash embeds Kael in rock (stuck from %s)" % str(stuck.slice(0, 5)))
+	# 5. falling out of the bottom costs health and respawns on safe, solid ground
+	p.global_position = _stand(w, 4)
+	p.velocity = Vector2.ZERO
+	p.state = Player.S.NORMAL
+	await get_tree().create_timer(0.6).timeout
+	p.hp = p.hp_max
+	p.iframes = 0.0
+	p.global_position = Vector2(p.global_position.x, lv.h * Level.T + 200)
+	await get_tree().create_timer(0.8).timeout
+	var below := p.global_position + Vector2(0, Player.HALF.y + 6)
+	check(p.hp < p.hp_max and p.global_position.y < lv.h * Level.T and lv.cell_at(below) == Level.SOLID and not _embedded(w),
+		"edge: falling out respawns on solid ground (y %.0f, hp %d/%d)" % [p.global_position.y, p.hp, p.hp_max])
+	# 6. losing every heart restarts the whole level, not a beacon
+	Game.data.checkpoint = "city:cp_test"
+	var reloads := [0]
+	w.request_reload.connect(func(): reloads[0] += 1)
+	p.hp = 1
+	p.iframes = 0.0
+	p.hurt(5, p.global_position + Vector2(20, 0))
+	await get_tree().create_timer(2.0).timeout
+	check(reloads[0] == 1 and Game.data.checkpoint == "", "edge: out of hearts restarts the level from the start (reloads %d, checkpoint '%s')" % [reloads[0], Game.data.checkpoint])
 	w.queue_free()
 	await _frames(2)
 

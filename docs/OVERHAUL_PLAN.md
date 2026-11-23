@@ -91,4 +91,13 @@ Play-test fixes (same day, browser pane visible):
 - Foreground silhouettes are placed only over deep rock under a floor and have a soft bottom edge (one looked like a dark box on a cliff face).
 - Seen: the start area, the camera pan to the arena, and the Sentinel fight (boss bar, arena dressing). Not seen by me: the waking beat itself, because the user had taken over input by then.
 
+Clarity, boss and combat pass + edge-case tests (same day):
+- A "How to play" page (goal, controls with the current key bindings, what to dodge, what to find, the heart rule) opens once on first play and is always in the pause menu. Esc on the auto-opened page returns to the game. An always-on key strip sits at the bottom right; ability keys appear when unlocked.
+- Running out of hearts now restarts the whole level from the beginning (found items stay found). The pause option is now "Restart level".
+- Iron Sentinel redrawn: inked outlines, shaded stone and iron, carved bands, rivets, crack, moss, glowing core and visor, contact shadow, steam vents, hot fist on the stomp wind-up. Seen in game, including the full waking beat (dormant, then rising, eye and core light, flare).
+- Combat feel: the slash sweeps open with a bright cutting edge; hits throw white sparks and a ring; the dash adds speed lines and a ring; Kael leans into each swing.
+- Edge-case tests (7 new, 49 total): right edge; jumping at the left wall; repeated upward Super Bounce; being above the map; 120 random huge launches and dashes (no embedding in rock); falling out the bottom (respawn on solid ground); out of hearts restarts the level.
+- Bug the tests found and fixed: being more than 200 px above the map counted as out of bounds and cost a heart even under normal gravity. Now only "past the floor in the direction of gravity" counts, and the side walls are tall enough that no launch clears them.
+- Not covered: a scripted wall-climb to the top (the test only checks jumping at the wall), and the new slash/dash effects, which have not been seen in motion.
+
 Each phase ends with: launch, error check, gameplay test, visual comparison with `DESIGN_BIBLE.md`, notes here, and a Git checkpoint.

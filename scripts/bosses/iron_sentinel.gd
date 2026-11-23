@@ -117,9 +117,44 @@ func damage_mult(at: Vector2, kind: String) -> float:
 	return 0.6 if near_core else 0.35
 
 
+const INK := Color("17131c")
+
+
+func _slab(pts: PackedVector2Array, col: Color) -> void:
+	# carved plate: lit at the top, shadowed at the bottom, inked outline
+	var y0 := INF
+	var y1 := -INF
+	for q in pts:
+		y0 = minf(y0, q.y)
+		y1 = maxf(y1, q.y)
+	var cols := PackedColorArray()
+	for q in pts:
+		cols.append(col.lightened(0.16).lerp(col.darkened(0.35), (q.y - y0) / maxf(1.0, y1 - y0)))
+	draw_polygon(pts, cols)
+	draw_polyline(pts + PackedVector2Array([pts[0]]), INK, 3.0, true)
+
+
+func _limb(a: Vector2, b: Vector2, w: float, col: Color) -> void:
+	draw_line(a, b, INK, w + 5.0)
+	draw_line(a, b, col, w)
+	draw_line(a + Vector2(0, -w * 0.25), b + Vector2(0, -w * 0.25), col.lightened(0.18), w * 0.3)
+
+
+func _ball(c: Vector2, r: float, col: Color) -> void:
+	draw_circle(c, r + 2.5, INK)
+	draw_circle(c, r, col.darkened(0.2))
+	draw_circle(c + Vector2(r * 0.2, -r * 0.25), r * 0.7, col)
+	draw_circle(c + Vector2(r * 0.35, -r * 0.4), r * 0.25, col.lightened(0.3))
+
+
+func _glow(c: Vector2, r: float, col: Color, k: float) -> void:
+	for i in 4:
+		draw_circle(c, r * (1.0 + i * 0.6), Color(col, 0.16 * k / (i + 1)))
+
+
 func _draw() -> void:
-	var stone := Color("7c766e")
-	var iron := Color("56525a")
+	var stone := Color("8a8278")
+	var iron := Color("4e4a56")
 	var moss: Color = level.pal.top
 	var k := 30.0 if st == "kneel" else 0.0
 	k += (1.0 - wake) * 48.0 # dormant: knelt down, moss-grown
@@ -127,46 +162,73 @@ func _draw() -> void:
 		k = minf(60.0, die_t * 40.0)
 	var sway := sin(walk_phase) * 4.0
 	modulate = Color(2, 2, 2) if flash > 0.0 else Color.WHITE
+	# contact shadow
+	var sh_pts := PackedVector2Array()
+	for i in 20:
+		var ang := TAU * i / 20.0
+		sh_pts.append(Vector2(cos(ang) * 96.0, sin(ang) * 9.0))
+	draw_colored_polygon(sh_pts, Color(0, 0, 0, 0.32))
 	draw_set_transform(Vector2.ZERO, 0, Vector2(facing, 1))
-	# legs
+	# legs: iron pillars on stone feet
 	for lx in [-34.0, 22.0]:
 		var lift := maxf(0.0, sin(walk_phase + (0.0 if lx < 0 else PI))) * 6.0
-		draw_rect(Rect2(lx - 6, -64 + k * 0.5 - lift, 24, 64 - k * 0.5), iron)
-		draw_rect(Rect2(lx - 10, -12 - lift, 32, 12), stone.darkened(0.2))
-		draw_circle(Vector2(lx + 6, -50 + k * 0.5 - lift), 9, stone)
+		_limb(Vector2(lx + 6, -62 + k * 0.5 - lift), Vector2(lx + 6, -10 - lift), 22.0, iron)
+		_slab(PackedVector2Array([Vector2(lx - 12, -16 - lift), Vector2(lx + 22, -16 - lift), Vector2(lx + 26, -lift), Vector2(lx - 14, -lift)]), stone.darkened(0.15))
+		_ball(Vector2(lx + 6, -50 + k * 0.5 - lift), 10, stone)
 	# torso
 	var top := -150.0 + k + sway * 0.3
-	draw_colored_polygon(PackedVector2Array([Vector2(-56, top), Vector2(56, top), Vector2(44, top + 94), Vector2(-44, top + 94)]), stone)
-	draw_line(Vector2(-56, top), Vector2(56, top), stone.lightened(0.25), 3)
-	for i in 3:
-		draw_line(Vector2(-44, top + 22 + i * 24), Vector2(44, top + 22 + i * 24), stone.darkened(0.25), 2)
-	for i in 6:
-		draw_circle(Vector2(-48 + i * 18, top + 2), 5, moss)
+	var torso := PackedVector2Array([Vector2(-58, top), Vector2(58, top), Vector2(46, top + 96), Vector2(-46, top + 96)])
+	_slab(torso, stone)
+	for i in 3: # carved bands
+		var yb := top + 24 + i * 24
+		draw_line(Vector2(-50 + i * 2, yb), Vector2(50 - i * 2, yb), stone.darkened(0.45), 2.5)
+		draw_line(Vector2(-50 + i * 2, yb + 2), Vector2(50 - i * 2, yb + 2), stone.lightened(0.12), 1.0)
+	for i in 7: # rivets along the collar
+		var rv := Vector2(-48 + i * 16, top + 8)
+		draw_circle(rv, 3.2, INK)
+		draw_circle(rv + Vector2(-0.6, -0.6), 2.2, stone.lightened(0.25))
+	draw_polyline(PackedVector2Array([Vector2(-30, top + 30), Vector2(-24, top + 44), Vector2(-32, top + 58), Vector2(-26, top + 70)]), INK, 1.6) # old crack
+	for i in 6: # moss on the shoulders, more while dormant
+		var mx := -50.0 + i * 20.0
+		draw_circle(Vector2(mx, top + 1), 6.0 + (1.0 - wake) * 3.0, moss.darkened(0.25))
+		draw_circle(Vector2(mx - 1, top - 1), 4.5 + (1.0 - wake) * 2.0, moss)
+		if i % 2 == 0:
+			draw_line(Vector2(mx, top + 4), Vector2(mx + 1, top + 14 + (i % 3) * 5), moss.darkened(0.2), 2.0)
 	# core
 	var core := Vector2(0, -112 + k)
 	var open := st == "kneel"
 	var charging := st == "volley"
 	var cc := Color("ffb070") if not open else Color("ff7060")
 	cc = Color("3a3438").lerp(cc, wake)
-	draw_circle(core, 20, iron.darkened(0.3))
+	draw_circle(core, 24, INK)
+	draw_circle(core, 21, iron.darkened(0.35))
+	for i in 6:
+		var ba := i * TAU / 6.0
+		draw_circle(core + Vector2(cos(ba), sin(ba)) * 19.0, 2.4, iron.lightened(0.3))
 	if open:
-		draw_circle(core, 18 + sin(t * 10.0) * 2.0, Color(cc, 0.5))
-		draw_circle(core, 12, cc)
-		draw_circle(core, 6, Color.WHITE)
+		_glow(core, 22, cc, 1.0 + sin(t * 10.0) * 0.3)
+		draw_circle(core, 15, cc)
+		draw_circle(core, 7, Color.WHITE)
 	else:
-		draw_circle(core, 11 + (sin(t * 16.0) * 3.0 if charging else 0.0), Color(cc, 0.8 if charging else 0.4))
+		_glow(core, 14, cc, wake * (1.6 if charging else 0.7))
+		draw_circle(core, 11 + (sin(t * 16.0) * 3.0 if charging else 0.0), Color(cc, 0.85 if charging else 0.5))
 		for i in 4:
-			var a := i * PI / 2 + PI / 4
-			draw_line(core + Vector2(cos(a), sin(a)) * 6, core + Vector2(cos(a), sin(a)) * 20, iron, 5)
-	# head
+			var a2 := i * PI / 2 + PI / 4
+			draw_line(core + Vector2(cos(a2), sin(a2)) * 6, core + Vector2(cos(a2), sin(a2)) * 21, INK, 7)
+			draw_line(core + Vector2(cos(a2), sin(a2)) * 6, core + Vector2(cos(a2), sin(a2)) * 20, iron, 4)
+	# head: crested helm with a glowing visor slit
 	var hy := top - 36
-	draw_colored_polygon(PackedVector2Array([Vector2(-24, hy + 36), Vector2(-26, hy + 8), Vector2(0, hy - 6), Vector2(26, hy + 8), Vector2(24, hy + 36)]), iron)
+	_slab(PackedVector2Array([Vector2(-25, hy + 36), Vector2(-28, hy + 8), Vector2(-6, hy - 8), Vector2(0, hy - 18), Vector2(6, hy - 8), Vector2(28, hy + 8), Vector2(25, hy + 36)]), iron)
 	var eye := Color("ffd070") if not open else Color("6a5a50")
 	eye = Color("2e2a2e").lerp(eye, clampf(wake * 1.6 - 0.3, 0.0, 1.0))
+	draw_rect(Rect2(-4, hy + 13, 28, 7), INK)
 	draw_rect(Rect2(-2, hy + 14, 24, 5), eye)
+	if not open:
+		_glow(Vector2(12, hy + 16), 8, eye, wake)
 	# back arm
-	draw_line(Vector2(-50, top + 14), Vector2(-62, top + 80), iron, 14)
-	draw_circle(Vector2(-62, top + 86), 13, stone)
+	_limb(Vector2(-50, top + 14), Vector2(-62, top + 80), 14.0, iron)
+	_ball(Vector2(-62, top + 86), 13, stone)
+	_ball(Vector2(-50, top + 12), 14, stone.darkened(0.1)) # pauldron
 	# striking arm
 	var raise := 0.0
 	if st == "stomp":
@@ -180,9 +242,18 @@ func _draw() -> void:
 	if raise < 0.0:
 		fist = Vector2(86, -18)
 		elbow = (sh + fist) * 0.5 + Vector2(10, -10)
-	draw_line(sh, elbow, iron, 16)
-	draw_line(elbow, fist, iron, 14)
-	draw_circle(fist, 18, stone if st != "stomp" or st_t > 0.9 else Color("ffcf8a"))
+	_limb(sh, elbow, 16.0, iron)
+	_limb(elbow, fist, 14.0, iron)
+	var hot := st == "stomp" and st_t <= 0.9
+	if hot:
+		_glow(fist, 18, Color("ffcf8a"), clampf(st_t / 0.9, 0, 1) * 2.0)
+	_ball(fist, 18, Color("ffcf8a") if hot else stone)
+	_ball(sh, 15, stone.darkened(0.1)) # pauldron
+	# vents breathe steam while it fights
+	if active and not dying:
+		for i in 3:
+			var ph := fmod(t * 0.9 + i * 0.33, 1.0)
+			draw_circle(Vector2(-40 - ph * 14, top - 6 - ph * 46), 5 + ph * 9, Color(0.85, 0.85, 0.9, 0.22 * (1.0 - ph)))
 	draw_set_transform(Vector2.ZERO)
 	for r in rocks:
 		if not r.has("done"):

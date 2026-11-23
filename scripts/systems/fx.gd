@@ -88,16 +88,21 @@ func _draw() -> void:
 				c.a *= minf(1.0, t * 1.6)
 				var r: float = d.size
 				var a0: float = d.rot - d.arc * 0.5
+				var sweep := clampf((1.0 - t) / 0.3, 0.2, 1.0) # the blade sweeps open in the first frames
+				var span: float = d.arc * sweep
 				var pts := PackedVector2Array()
-				var steps := 14
+				var edge := PackedVector2Array()
+				var steps := 18
 				for k in steps + 1:
-					var a: float = a0 + d.arc * k / steps
+					var a: float = a0 + span * k / steps
 					pts.append(d.p + Vector2(cos(a), sin(a)) * r)
+				edge = pts.duplicate()
 				for k in range(steps, -1, -1):
-					var a: float = a0 + d.arc * k / steps
+					var a: float = a0 + span * k / steps
 					var thick: float = d.w * sin(PI * float(k) / steps) * (0.5 + 0.5 * t)
 					pts.append(d.p + Vector2(cos(a), sin(a)) * (r - thick))
 				draw_colored_polygon(pts, c)
+				draw_polyline(edge, Color(1, 1, 1, c.a), maxf(1.5, d.w * 0.28), true) # bright cutting edge
 			3:
 				c.a *= minf(1.0, t * 2.0)
 				var f: Font = Game.font_bold

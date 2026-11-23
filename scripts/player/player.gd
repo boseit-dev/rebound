@@ -445,6 +445,10 @@ func _start_dash(i: Dictionary) -> void:
 	jumping = false
 	squash = Vector2(1.3, 0.8)
 	world.fx.burst(global_position, Color(1, 1, 1, 0.5), 6, 120, 0.3, 3, 0, 1.0, (-dir).angle())
+	world.fxa.ring(global_position, Palettes.ENERGY, 30, 0.22, 4)
+	for ln in 3: # speed lines trailing the dash
+		var off := dir.orthogonal() * (ln - 1) * 9.0 + Vector2(0, -8)
+		world.fxa.streak(global_position + off - dir * (70 + ln * 14), global_position + off + dir * 30, Color(Palettes.ENERGY, 0.6), 0.2, 3.0)
 	Audio.play("dash", -3)
 
 
@@ -645,7 +649,8 @@ func _hazards() -> void:
 	var spike := level.rect_has(r, Level.SPIKE)
 	var lava := level.rect_has(r, Level.LAVA)
 	var sz := level.size_px()
-	var out := global_position.y > sz.y + 80 or global_position.y < -200
+	# out of the world = fallen past the floor of the map in the current gravity direction (above it is open sky)
+	var out := global_position.y > sz.y + 80 if gdir > 0.0 else global_position.y < -200
 	var pogo_ok := state == S.SLAM or (atk_kind == "down" and atk_t >= 0.0)
 	if spike and pogo_ok and velocity.y * gdir > 0.0:
 		var below := level.rect_has(Rect2(feet() + Vector2(-6, 0), Vector2(12, 10 * gdir)).abs(), Level.SPIKE)
@@ -783,6 +788,10 @@ func _begin_attack(kind: String) -> void:
 		"dash":
 			arc = 1.2
 	world.fxa.slash(c - Vector2(cos(ang), sin(ang)) * rad * 0.5, ang, rad, Color(col, 0.85), arc, 0.16 if kind != "charged" else 0.24, 12 if kind == "charged" else 8)
+	if kind in ["up", "down"]:
+		squash = Vector2(0.88, 1.14)
+	else:
+		squash = Vector2(1.16, 0.9) # lean into the swing
 	if kind == "charged":
 		world.shake(0.2)
 		Audio.play("charged_slash")
