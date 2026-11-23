@@ -143,6 +143,16 @@ func _test_boss_intro() -> void:
 	check(w.boss.wake == 1.0 and w.boss.active, "arena intro wakes the sentinel (wake %.2f)" % w.boss.wake)
 	w.queue_free()
 	await _frames(2)
+	# the map sides are walls: walking left off the city start must not drop out of the world
+	w = _make_world(0)
+	await _frames(20)
+	var hp0: int = w.player.hp
+	Input.action_press("move_left")
+	await get_tree().create_timer(2.0).timeout
+	Input.action_release("move_left")
+	check(w.player.global_position.x > 0.0 and w.player.hp == hp0, "left map edge holds the player (x %.0f, hp %d)" % [w.player.global_position.x, w.player.hp])
+	w.queue_free()
+	await _frames(2)
 
 
 # ---------------------------------------------------------------- movement

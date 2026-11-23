@@ -7,7 +7,7 @@ var vel := Vector2.ZERO
 var t := 0.0
 var bubble := ""
 var bubble_t := 0.0
-var light: PointLight2D
+var light: GlowLight
 
 
 func _ready() -> void:

@@ -4,7 +4,7 @@ extends WorldObject
 
 var active := false
 var glow := 0.0
-var light: PointLight2D
+var light: GlowLight
 
 
 func _setup(_m: Dictionary) -> void:

@@ -84,4 +84,11 @@ Polish pass (same day):
 
 Next: hand play-test with the pane visible (layout plus the Sentinel intro); then Phase 3 movement/combat feel and painted Sentinel art.
 
+Play-test fixes (same day, browser pane visible):
+- Performance: the web build ran at about 1 fps on an M4 Pro, which had been blamed on the hidden pane. The cause was the PointLight2D lights; in the Compatibility renderer each one redraws everything it touches. They are now additive glow sprites (`GlowLight`). Measured: about 1.3 fps before, 120 fps after (the display's refresh cap).
+- The left map edge was open air, so walking left at the start fell out of the world and respawned at the edge, over and over. Both map sides now have invisible walls, with a test (42 pass; it fails without the fix).
+- The scarf no longer stretches a streak across the screen after a teleport or respawn.
+- Foreground silhouettes are placed only over deep rock under a floor and have a soft bottom edge (one looked like a dark box on a cliff face).
+- Seen: the start area, the camera pan to the arena, and the Sentinel fight (boss bar, arena dressing). Not seen by me: the waking beat itself, because the user had taken over input by then.
+
 Each phase ends with: launch, error check, gameplay test, visual comparison with `DESIGN_BIBLE.md`, notes here, and a Git checkpoint.

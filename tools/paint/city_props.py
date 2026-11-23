@@ -267,6 +267,7 @@ def feather(img, rng):
     xx = np.arange(w, dtype=F)[None, :]
     edge = np.minimum(xx, w - 1 - xx) / (w * 0.22) + (pk.fbm(w, h, 6, rng, 3, wrap_x=False) - 0.5) * 0.8
     img[..., 3] *= np.clip(edge, 0, 1)
+    img[..., 3] *= np.clip((h - 1 - np.arange(h, dtype=F)[:, None]) / (h * 0.2), 0, 1)  # soft bottom too
     return img
 
 
@@ -365,7 +366,9 @@ def dress(rows, rng, sizes):
     x = 4
     while x < tw - 6:
         y = surface_y(rows, x)
-        if y is not None and flat(x - 4, x + 4, y) and rng.random() < 0.5:  # not at cliff edges, where it would hang over a gap
+        # only over deep rock under a walkable floor; on an exposed cliff face it read as a dark box
+        deep = y is not None and all(rows[yy][xx] == "#" for yy in range(y, min(th, y + 9)) for xx in range(max(0, x - 5), min(tw, x + 6)))
+        if deep and flat(x - 4, x + 4, y) and rng.random() < 0.5:
             add("fg_foliage" if rng.random() < 0.6 else "fg_rubble", x * T, (y + 6.2) * T, bool(rng.random() < 0.5), 40, 1.25)
         x += int(rng.integers(14, 24))
     return out

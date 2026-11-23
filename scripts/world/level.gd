@@ -150,6 +150,9 @@ func _build_collision() -> void:
 	_cracked = _make_body(LAYER_WORLD)
 	for r in _merge_rects([SOLID, BOUNCE, RICOCHET]):
 		_add_shape(_static, r)
+	# map sides: cell() already treats x outside the map as solid, so give it matching collision
+	for x in [-T, w * T]:
+		_add_shape(_static, Rect2(x, -20 * T, T, (h + 20) * T))
 	# one-way ledges: thin shapes on the top of each run
 	for y in h:
 		var x := 0
@@ -325,14 +328,13 @@ static func make_light_texture() -> Texture2D:
 	return gt
 
 
-func add_light(pos: Vector2, color: Color, scale_px := 220.0, energy := 0.9, parent: Node = null) -> PointLight2D:
-	var l := PointLight2D.new()
+func add_light(pos: Vector2, color: Color, scale_px := 220.0, energy := 0.9, parent: Node = null) -> GlowLight:
+	var l := GlowLight.new()
 	l.texture = light_tex
-	l.texture_scale = scale_px / 128.0
+	l.scale = Vector2.ONE * scale_px / 128.0
 	l.color = color
 	l.energy = energy
 	l.position = pos
-	l.blend_mode = Light2D.BLEND_MODE_ADD
 	(parent if parent else self).add_child(l)
 	return l
 

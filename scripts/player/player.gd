@@ -108,7 +108,7 @@ var ghosts: Array = []
 var ghost_t := 0.0
 var t := 0.0
 var art: PlayerArt
-var light: PointLight2D
+var light: GlowLight
 var step_t := 0.0
 
 

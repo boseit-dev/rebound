@@ -21,6 +21,10 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	var p := player
 	var anchor := p.global_position + Vector2(-p.facing * 2.0, -21.0 * p.gdir)  # neck of the 1.45x art
+	if anchor.distance_to(pts[0]) > 120.0:  # teleported (respawn, dev jump): don't stretch a streak across the screen
+		for i in N:
+			pts[i] = anchor
+			prev[i] = anchor
 	pts[0] = anchor
 	var wind := Vector2(sin(p.t * 1.7) * 18.0 - p.facing * 10.0, -6.0 * p.gdir)
 	for i in range(1, N):
