@@ -17,6 +17,9 @@ var dialogue: DialogueBox
 var choice_box: Control
 var islands: Array = []
 var rng := RandomNumberGenerator.new()
+var layers: Array = [] # painted city layers [{tex, f}], back to front
+var prev_shot := ""
+var shot_t := 0.0 # time since the shot (not the beat) changed, for crossfades
 
 
 func _ready() -> void:
@@ -25,6 +28,10 @@ func _ready() -> void:
 	rng.seed = 7
 	for i in 9:
 		islands.append({"x": rng.randf(), "y": rng.randf_range(0.35, 0.8), "w": rng.randf_range(80, 200), "s": rng.randf_range(0.6, 1.4), "towers": rng.randi_range(1, 4)})
+	for L in Background.PAINTED.city:
+		var path := "res://assets/art/city/bg_%s.png" % L[0]
+		if ResourceLoader.exists(path):
+			layers.append({"tex": load(path), "f": L[1]})
 	view = Control.new()
 	view.set_anchors_preset(Control.PRESET_FULL_RECT)
 	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -89,6 +96,7 @@ func _finish() -> void:
 func _process(delta: float) -> void:
 	t += delta
 	beat_t += delta
+	shot_t += delta
 	view.queue_redraw()
 	if done or kind == "choice":
 		return
@@ -117,6 +125,27 @@ func _draw_shot() -> void:
 		return
 	var b: Dictionary = beats[idx]
 	var shot: String = b.shot
+	if shot != prev_shot:
+		prev_shot = shot
+		shot_t = 0.0
+	var tint := Color.WHITE
+	var drop := 0.0
+	match shot:
+		"sundering":
+			tint = Color(0.85, 0.42, 0.45)
+			drop = beat_t * beat_t * 9.0
+		"falling":
+			tint = Color(0.6, 0.3, 0.38)
+			drop = 220.0 + beat_t * 70.0
+		"kael", "restore_b":
+			tint = Color(0.28, 0.32, 0.58)
+		"heart":
+			tint = Color(0.8, 0.72, 0.7)
+		"restore_a":
+			drop = 120.0 - beat_t * 24.0
+		"rebound_a", "rebound_b", "credits":
+			drop = sin(t * 0.8) * 10.0
+	var painted := not layers.is_empty() and shot != "cradle"
 	match shot:
 		"golden", "heart", "restore_a", "restore_b":
 			_sky(vs, [Color("1d2650"), Color("7a5a8c"), Color("f0a070"), Color("ffd8a0")] if shot != "restore_b" else [Color("070a1a"), Color("141c3a"), Color("26305a"), Color("3a3a6a")])
@@ -128,10 +157,13 @@ func _draw_shot() -> void:
 			_sky(vs, [Color("07040f"), Color("170c2c"), Color("341a5a"), Color("5b2a78")])
 		"rebound_a", "rebound_b", "credits":
 			_sky(vs, [Color("1a2a5a"), Color("4a6aa0"), Color("e8b080"), Color("ffe0b0")])
+	if painted: # drawn over the flat gradient, which stays as the fallback
+		_painted(vs, tint, drop)
 	match shot:
 		"golden":
 			_heart_orb(Vector2(vs.x * 0.5, vs.y * 0.22), 46, 0.0, true)
-			_islands(vs, 0.0, true, true)
+			if not painted:
+				_islands(vs, 0.0, true, true)
 			for i in 30:
 				var ph := fposmod(t * 0.08 + i * 0.033, 1.0)
 				view.draw_circle(Vector2(fposmod(i * 97.0, vs.x), vs.y * (1.0 - ph)), 2.2, Color(1.0, 0.7, 0.35, 0.8 * sin(ph * PI)))
@@ -153,9 +185,11 @@ func _draw_shot() -> void:
 				var p := c + Vector2(cos(ang), sin(ang)) * d + Vector2(0, k * k * 20.0)
 				var s := 10.0 - (i % 4) * 2.0
 				view.draw_colored_polygon(PackedVector2Array([p + Vector2(0, -s), p + Vector2(s * 0.6, 0), p + Vector2(0, s), p + Vector2(-s * 0.6, 0)]), Color(1.0, 0.75, 0.5, maxf(0.0, 1.0 - k / 6.0)))
-			_islands(vs, k * 14.0, false, false)
+			if not painted:
+				_islands(vs, k * 14.0, false, false)
 		"falling":
-			_islands(vs, 60.0 + beat_t * 50.0, false, false)
+			if not painted:
+				_islands(vs, 60.0 + beat_t * 50.0, false, false)
 			for i in 40:
 				var x := fposmod(i * 61.0, vs.x)
 				var y := fposmod(i * 37.0 + t * 400.0, vs.y)
@@ -176,12 +210,14 @@ func _draw_shot() -> void:
 			_kael(Vector2(vs.x * 0.5, vs.y * 0.82), 2.2)
 		"restore_a":
 			_heart_orb(Vector2(vs.x * 0.5, vs.y * 0.2), 54, 0.0, true)
-			_islands(vs, -beat_t * 20.0, true, true)
+			if not painted:
+				_islands(vs, -beat_t * 20.0, true, true)
 		"restore_b":
 			_heart_orb(Vector2(vs.x * 0.5, vs.y * 0.24), 54, 0.0, true)
 			var c := Vector2(vs.x * 0.5, vs.y * 0.24)
 			view.draw_polyline(PackedVector2Array([c + Vector2(-8, -40), c + Vector2(4, -14), c + Vector2(-4, 6), c + Vector2(8, 30)]), Color(1, 1, 1, 0.5 + 0.4 * sin(t * 3.0)), 2)
-			_islands(vs, 0.0, true, true)
+			if not painted:
+				_islands(vs, 0.0, true, true)
 		"rebound_a", "rebound_b":
 			var c := Vector2(vs.x * 0.5, vs.y * 0.3)
 			var r := 160.0 + beat_t * 8.0
@@ -189,12 +225,14 @@ func _draw_shot() -> void:
 			view.draw_arc(c, r, t * 0.4, t * 0.4 + TAU * 0.3, 40, Color(Palettes.ENERGY_HOT, 0.9), 5, true)
 			view.draw_circle(c, 14 + sin(t * 2.0) * 2.0, Color("d8b070"))
 			view.draw_circle(c + Vector2(3, 0), 6, Palettes.ENERGY)
-			_islands(vs, sin(t * 0.8) * 16.0, true, false)
+			if not painted:
+				_islands(vs, sin(t * 0.8) * 16.0, true, false)
 			if shot == "rebound_b":
 				view.draw_colored_polygon(PackedVector2Array([Vector2(0, vs.y * 0.78), Vector2(vs.x * 0.36, vs.y * 0.76), Vector2(vs.x * 0.4, vs.y * 0.84), Vector2(vs.x * 0.3, vs.y), Vector2(0, vs.y)]), Color("2a2a3a"))
 				_kael(Vector2(vs.x * 0.33, vs.y * 0.765), 2.5)
 		"credits":
-			_islands(vs, sin(t * 0.5) * 10.0, true, false)
+			if not painted:
+				_islands(vs, sin(t * 0.5) * 10.0, true, false)
 			var y := vs.y + 40 - beat_t * 34.0
 			for c in Story.CREDITS:
 				_caption(Vector2(vs.x * 0.5, y), c[0], 26, Game.font_title, Color("fff2dc"))
@@ -203,18 +241,34 @@ func _draw_shot() -> void:
 				y += 92
 			if y < -40:
 				_finish()
+	_vignette(vs)
+	# letterbox bars slide in at the start
+	var bar := 38.0 * clampf(t * 1.5, 0, 1)
+	view.draw_rect(Rect2(0, 0, vs.x, bar), Color.BLACK)
+	view.draw_rect(Rect2(0, vs.y - bar, vs.x, bar), Color.BLACK)
+	if shot_t < 0.6: # fade through black when the shot changes
+		view.draw_rect(Rect2(Vector2.ZERO, vs), Color(0, 0, 0, 1.0 - shot_t / 0.6))
 	var text: String = b.get("text", "")
 	if text != "":
 		var a := clampf(beat_t * 1.5, 0, 1)
-		view.draw_rect(Rect2(0, vs.y - 120, vs.x, 120), Color(0, 0, 0, 0.35 * a))
+		view.draw_polygon(PackedVector2Array([Vector2(0, vs.y - 170), Vector2(vs.x, vs.y - 170), Vector2(vs.x, vs.y), Vector2(0, vs.y)]),
+			PackedColorArray([Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, 0.8 * a), Color(0, 0, 0, 0.8 * a)]))
 		var who: String = b.get("who", "")
 		var f: Font = Game.font_italic if who == "" else Game.font_body
 		var lines := EchoBot._wrap(f, text, 21, minf(760.0, vs.x - 60))
 		var y0 := vs.y - 64 - (lines.size() - 1) * 14
 		if who != "":
 			_caption(Vector2(vs.x * 0.5, y0 - 30), Story.SPEAKERS[who].name, 16, Game.font_title, Color(Story.SPEAKERS[who].color, a))
+		var left := int(beat_t * 55.0) # typewriter: characters shown so far
 		for i in lines.size():
-			_caption(Vector2(vs.x * 0.5, y0 + i * 28), lines[i], 21, f, Color(1, 0.96, 0.9, a))
+			var ln: String = lines[i]
+			var full_w := f.get_string_size(ln, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x
+			var shown := ln.substr(0, clampi(left, 0, ln.length()))
+			left -= ln.length() + 1
+			if shown != "": # anchored to the full line's left edge so text doesn't slide while typing
+				var lp := Vector2(vs.x * 0.5 - full_w * 0.5, y0 + i * 28)
+				view.draw_string_outline(f, lp, shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 21, 6, Color(0, 0, 0, a * 0.5))
+				view.draw_string(f, lp, shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 21, Color(1, 0.96, 0.9, a))
 	if kind != "choice":
 		view.draw_string(Game.font_body, Vector2(16, vs.y - 12), "%s next   ·   hold %s to skip" % [Game.key_name("jump"), Game.key_name("pause")], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 1, 1, 0.35))
 	if skip_hold > 0.0:
@@ -225,6 +279,32 @@ func _caption(p: Vector2, s: String, size: int, f: Font, c: Color) -> void:
 	var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	view.draw_string_outline(f, p - Vector2(w * 0.5, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 6, Color(0, 0, 0, c.a * 0.5))
 	view.draw_string(f, p - Vector2(w * 0.5, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, c)
+
+
+func _painted(vs: Vector2, tint: Color, drop: float) -> void:
+	# the level's painted layers, drifting slowly sideways; nearer layers drop further when the world falls
+	for i in layers.size():
+		var tex: Texture2D = layers[i].tex
+		var f: float = layers[i].f
+		var sc := vs.y / tex.get_height() * 1.08
+		var w := tex.get_width() * sc
+		var h := tex.get_height() * sc
+		var y := -vs.y * 0.04 + drop * f * 2.5
+		if f == 0.0:
+			view.draw_texture_rect(tex, Rect2(0, -vs.y * 0.04, vs.x, h), false, tint)
+			continue
+		var x := -fposmod(t * 70.0 * f, w)
+		while x < vs.x:
+			view.draw_texture_rect(tex, Rect2(x, y, w, h), false, tint)
+			x += w
+
+
+func _vignette(vs: Vector2) -> void:
+	var dk := Color(0, 0, 0, 0.55)
+	var cl := Color(0, 0, 0, 0)
+	var e := vs.x * 0.22
+	view.draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(e, 0), Vector2(e, vs.y), Vector2(0, vs.y)]), PackedColorArray([dk, cl, cl, dk]))
+	view.draw_polygon(PackedVector2Array([Vector2(vs.x - e, 0), Vector2(vs.x, 0), Vector2(vs.x, vs.y), Vector2(vs.x - e, vs.y)]), PackedColorArray([cl, dk, dk, cl]))
 
 
 func _sky(vs: Vector2, cols: Array) -> void:
@@ -265,11 +345,26 @@ func _islands(vs: Vector2, drop: float, lit: bool, towers: bool) -> void:
 
 
 func _kael(feet: Vector2, s: float) -> void:
+	# hooded, cloaked silhouette with a warm rim light, blowing scarf and the Engine's glow
 	var c := Color("0a0c16")
-	view.draw_colored_polygon(PackedVector2Array([feet + Vector2(-5, 0) * s, feet + Vector2(-4, -22) * s, feet + Vector2(4, -22) * s, feet + Vector2(6, 0) * s]), c)
-	view.draw_circle(feet + Vector2(1, -28) * s, 6 * s, c)
+	var P := func(pts: Array) -> PackedVector2Array:
+		var out := PackedVector2Array()
+		for q in pts:
+			out.append(feet + q * s)
+		return out
+	var sway := sin(t * 1.6) * 1.2
+	for lx in [-3.5, 1.5]:
+		view.draw_rect(Rect2(feet + Vector2(lx, -9) * s, Vector2(2.6, 9) * s), c)
+	var cloak: PackedVector2Array = P.call([Vector2(-8 - sway, -5), Vector2(-6, -20), Vector2(-3, -25), Vector2(4, -25), Vector2(6.5, -19), Vector2(9 - sway, -4), Vector2(4, -7), Vector2(0, -5.5), Vector2(-4, -7)])
+	var hood: PackedVector2Array = P.call([Vector2(-6, -26), Vector2(-5, -32), Vector2(-1, -36), Vector2(4, -35), Vector2(6, -30), Vector2(5, -25), Vector2(-3, -24)])
+	for poly in [cloak, hood]:
+		view.draw_colored_polygon(poly, c)
+		view.draw_polyline(poly + PackedVector2Array([poly[0]]), Color(1, 0.78, 0.6, 0.22), 1.2 * s * 0.5, true)
 	var sc := PackedVector2Array()
-	for i in 8:
-		sc.append(feet + Vector2(-2 - i * 4.0, -22 + sin(t * 3.0 + i * 0.7) * 2.0 - i * 0.5) * s)
-	view.draw_polyline(sc, Palettes.SCARF, 2.5 * s, true)
-	view.draw_circle(feet + Vector2(1, -17) * s, 2.5 * s, Palettes.ENERGY)
+	for i in 9:
+		sc.append(feet + Vector2(-2 - i * 4.0, -24 + sin(t * 3.0 + i * 0.7) * (1.0 + i * 0.3) - i * 0.6) * s)
+	view.draw_polyline(sc, Palettes.SCARF, 2.4 * s, true)
+	var core := feet + Vector2(1.5, -17) * s
+	for k in 3:
+		view.draw_circle(core, (3.0 + k * 3.0) * s, Color(Palettes.ENERGY, 0.18 / (k + 1)))
+	view.draw_circle(core, 1.8 * s, Palettes.ENERGY)

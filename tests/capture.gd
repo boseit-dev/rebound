@@ -1,5 +1,6 @@
 extends "res://tests/run_tests.gd"
 ## Renders a boss fight to a PNG for visual checks (needs a real window, not --headless).
+##   cutscene frame: ... -- cut <kind> <beat> <secs> <out.png>
 ##   open -g -n -a ~/Applications/Godot.app --args --path <repo> res://tests/capture.tscn -- <region> <out.png> [phase] [secs]
 
 
@@ -7,6 +8,22 @@ func _ready() -> void:
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
 	get_window().position = Vector2i(30000, 30000) # keep it off the user's screen
 	var a := OS.get_cmdline_user_args()
+	if a[0] == "cut": # cut <kind> <beat> <secs> <out.png>
+		var cs := Cutscene.new()
+		cs.kind = a[1]
+		var cl := CanvasLayer.new() # gives the Control a full-screen rect, as in the game
+		add_child(cl)
+		cl.add_child(cs)
+		await _frames(2)
+		cs.size = get_viewport().get_visible_rect().size # main.gd sizes screens the same way
+		cs.idx = int(a[2])
+		cs.beat_t = 0.0
+		cs.t = 2.0
+		await get_tree().create_timer(float(a[3])).timeout
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(a[4])
+		get_tree().quit()
+		return
 	var region := int(a[0])
 	var out: String = a[1]
 	var w := _make_world(region)

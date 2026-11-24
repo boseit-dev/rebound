@@ -129,4 +129,12 @@ Forge Titan and HUD pass (same day):
 - New `tests/capture.tscn` renders a boss fight to a PNG in an off-screen, unfocused window: region, output path, phase and wait time, plus an optional zoom for a wide shot. Use it when the browser pane is hidden.
 - Not yet: Hollow Stag and Fractured Heart redraws.
 
+Cutscene pass (2026-11-24, Phase 5 start):
+- Cutscene shots now use the painted city layers, drifting slowly as parallax, instead of flat gradients and polygon islands. Each shot is tinted for its mood: golden for the opening, blood-red for the Sundering, dark red for the fall, night blue for Kael and the restored-night ending.
+- In the Sundering and the fall, the near layers drop out of frame; in the restore ending they rise.
+- Cinematic framing: letterbox bars, a side vignette, a fade through black when the shot changes, and typewritten captions over a soft gradient band.
+- Kael's silhouette is redrawn: hooded cloak, rim light, a blowing scarf and the Engine's glow.
+- `tests/capture.tscn` can now render a cutscene beat (`-- cut <kind> <beat> <secs> <out.png>`). Seen in captured frames: opening beats 0, 3, 4 and 5.
+- Not seen: the heart, cradle and ending shots, and the motion itself (drift, fades, typing). The cradle shot keeps its own sky because it is in the Core.
+
 Each phase ends with: launch, error check, gameplay test, visual comparison with `DESIGN_BIBLE.md`, notes here, and a Git checkpoint.
