@@ -20,24 +20,20 @@ Deadline: **4 Dec 2026, 11:59 PM EST** (5 Dec 04:59 UTC, about 3:59 PM Sydney ti
 | Rule | Meets it? |
 |---|---|
 | Runs in the browser on itch | Yes, once uploaded. |
-| Open source on GitHub | **Not yet.** There is no remote. You need to create the repo and push it. |
+| Open source on GitHub | Yes: https://github.com/boseit-dev/rebound (public). |
 | Team of 3 or fewer, age 13–18 | Your call. |
 | No NSFW, hateful or graphic content | Yes. |
-| "No more than 1/3 of your project can be written using AI" | **No.** Claude wrote almost all of the code. |
-| "AI-generated assets (art, music, etc.) are not allowed" | **At risk.** No image or audio model was used, but the art and audio come from scripts that Claude wrote. Organisers may count that as AI-generated. Ask in #harvest-jam. |
-| "You may not write your game description using AI" | The itch description is **left for you to write**. I did not draft one. |
-
-Bottom line: as the project stands, REBOUND does not meet the one-third AI rule. Submitting it as it is risks disqualification. To enter honestly, either ask the organisers in #harvest-jam with the full disclosure, or make the game substantially your own work first.
+| "No more than 1/3 of your project can be written using AI" | Organisers gave permission to use AI (per the developer, 2026-12-03). Disclosed in the README and on the itch page. |
+| "AI-generated assets (art, music, etc.) are not allowed" | Covered by the same permission. No image or audio model was used; the art and audio come from scripts in the repo. |
+| "You may not write your game description using AI" | Drafted in `docs/ITCH_PAGE.md` under the same permission. Edit it into your own words if in doubt. |
 
 ## You need to do
 
-1. Decide whether to enter, given the AI rules above.
-2. Create a public GitHub repo and push: `git remote add origin <url> && git push -u origin main`.
-3. On itch, create a new project:
+1. On itch, create a new project:
    - Kind of project: HTML.
    - Upload `dist/rebound-web.zip` and tick "This file will be played in the browser".
    - Viewport: 960 × 540, with the fullscreen button on.
-   - Write the description yourself. Put the controls, the GitHub link and the AI disclosure from the README on the page.
+   - Paste the text from `docs/ITCH_PAGE.md` (description, controls, AI note, GitHub link).
    - Submit to the jam before the deadline.
 
 ## Not done

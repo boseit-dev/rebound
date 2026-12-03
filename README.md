@@ -27,13 +27,13 @@ Land on the ground or a foe with good timing for a **perfect rebound**.
 ## Running it
 
 ```bash
-~/Applications/Godot.app/Contents/MacOS/Godot --path ~/Claude/Games/rebound
+godot --path .
 ```
 
 ## Building the web version
 
 ```bash
-cd ~/Claude/Games/rebound && ~/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --export-release "Web" exports/web/index.html
+godot --headless --path . --export-release "Web" exports/web/index.html
 ```
 
 Serve `exports/web/` over HTTP (e.g. `python3 -m http.server 5280 -d exports/web`). The build is single-threaded,
@@ -42,11 +42,11 @@ so it needs no special COOP/COEP headers and works on itch.io as an HTML5 upload
 ## Tests
 
 ```bash
-cd ~/Claude/Games/rebound && ~/Applications/Godot.app/Contents/MacOS/Godot --headless --path . res://tests/check_scripts.tscn
+godot --headless --path . res://tests/check_scripts.tscn
 ```
 
 ```bash
-cd ~/Claude/Games/rebound && ~/Applications/Godot.app/Contents/MacOS/Godot --headless --path . res://tests/run_tests.tscn
+godot --headless --path . res://tests/run_tests.tscn
 ```
 
 The first test parses every script. The second runs gameplay tests: saves and corruption recovery, every region
