@@ -206,11 +206,12 @@ const REGION_CARDS := [
 
 const CREDITS := [
 	["REBOUND", ""],
-	["Design, code, art, music and sound", "Created with Claude (Anthropic) for this project"],
+	["A game by Aarush", "Concept, direction and playtesting"],
+	["Built with AI assistance", "Code, art scripts and audio scripts written with Claude (Anthropic)"],
 	["Engine", "Godot Engine 4.7 — MIT licence, godotengine.org"],
 	["Typefaces", "Fraunces by Undercase Type & Nunito by Vernon Adams — SIL Open Font License 1.1"],
-	["Art", "All visuals are drawn procedurally in code. No third-party art."],
-	["Music & sound", "All audio synthesised offline by tools/gen_audio.py. No third-party samples."],
+	["Art", "Painted by the project's own scripts (tools/paint). No third-party art."],
+	["Music & sound", "Synthesised by the project's own script (tools/gen_audio.py). No third-party samples."],
 	["Thank you for playing", "When the world knocks you down, you rise stronger."],
 ]
 

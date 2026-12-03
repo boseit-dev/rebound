@@ -2,6 +2,8 @@
 
 *Every impact is an opportunity to rise again.*
 
+A game by **Aarush**, made for Hack Club Harvest 2026 (theme: *Bounce Back!*).
+
 A cinematic fantasy 2D action-platformer built in **Godot 4.7** (GDScript, GL Compatibility renderer).
 Kael, a young explorer in the shattered sky-world of Aetherfall, finds the Rebound Engine: a device that
 turns every fall, hit and collision into upward force. Recover four fragments of the lost Heart of Gravity
@@ -50,7 +52,7 @@ godot --headless --path . res://tests/run_tests.tscn
 ```
 
 The first test parses every script. The second runs gameplay tests: saves and corruption recovery, every region
-building, enemies dying, boss phases, and run/jump/dash. See `docs/TEST_CHECKLIST.md` for the manual pass.
+building, enemies dying, boss phases, and run/jump/dash.
 
 ## Regenerating content
 
@@ -61,7 +63,7 @@ More detail is in `docs/TECHNICAL.md`. Credits and licences are in `docs/CREDITS
 
 ## AI use
 
-REBOUND was built with Claude (Anthropic), an AI coding assistant. Claude wrote the game code,
+Aarush came up with the concept, directed the game and playtested it. It was built with Claude (Anthropic), an AI coding assistant, which wrote the game code,
 the level data, and the Python scripts in `tools/` that paint the backgrounds and terrain
 (`tools/paint`) and synthesise the music and sound effects (`tools/gen_audio.py`). No
 image-generation or audio-generation AI model was used: every picture and sound comes from

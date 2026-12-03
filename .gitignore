@@ -4,3 +4,4 @@ exports/web/*
 *.tmp
 .DS_Store
 dist/
+docs/CHAT_HANDOFF.md

@@ -49,7 +49,7 @@ func _draw_title() -> void:
 	var tag := "Every impact is an opportunity to rise again."
 	var tw := Game.font_italic.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
 	title_draw.draw_string(Game.font_italic, c + Vector2(-tw * 0.5, 38), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(1, 0.9, 0.75, 0.85))
-	title_draw.draw_string(Game.font_body, Vector2(16, vs.y - 14), "v1.0  ·  made with Godot 4.7", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 1, 0.35))
+	title_draw.draw_string(Game.font_body, Vector2(16, vs.y - 14), "v1.0  ·  a game by Aarush  ·  made with Godot 4.7", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 1, 0.35))
 
 
 func _show(c: Control) -> void:

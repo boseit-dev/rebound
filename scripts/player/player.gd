@@ -967,25 +967,6 @@ func _die() -> void:
 	died.emit()
 
 
-func respawn_at(pos: Vector2) -> void:
-	global_position = pos
-	safe_pos = pos
-	velocity = Vector2.ZERO
-	gdir = 1.0
-	up_direction = Vector2.UP
-	state = S.NORMAL
-	hp_max = int(Game.data.hp_max)
-	hp = hp_max
-	iframes = 1.0
-	atk_t = -1.0
-	art.visible = true
-	reset_combo()
-	hp_changed.emit()
-	energy_changed.emit()
-	world.fxa.ring(global_position, Palettes.ENERGY, 50, 0.6, 5)
-	world.fxa.burst(global_position, Palettes.ENERGY, 20, 160, 0.8, 3, -80)
-
-
 func lock(on: bool) -> void:
 	if on:
 		if state != S.DEAD:

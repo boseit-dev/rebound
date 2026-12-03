@@ -41,7 +41,7 @@ Gamepads are supported. Every key can be rebound in Settings → Controls.
 
 Theme: **Bounce Back!** Kael's whole move set is about turning a hit into a comeback.
 
-Made in Godot 4.7 with Claude (Anthropic) as an AI assistant, used with the organisers' permission.
+A game by Aarush, made in Godot 4.7. Built with Claude (Anthropic) as an AI assistant, used with the organisers' permission.
 The art and audio were made by scripts in the repository, with no image or audio AI model.
 Fonts: Fraunces and Nunito (SIL OFL 1.1).
 

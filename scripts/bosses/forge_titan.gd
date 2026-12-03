@@ -29,10 +29,6 @@ func start() -> void:
 	set_state("rest")
 
 
-func _body_x() -> float:
-	return global_position.x
-
-
 func _think(delta: float) -> void:
 	core_open = maxf(0.0, core_open - delta)
 	lava_h = move_toward(lava_h, lava_goal, delta * 40.0)

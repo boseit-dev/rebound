@@ -134,5 +134,3 @@ func ambience(name: String, fade := 2.0) -> void:
 		_amb_tween.tween_callback(_amb.stop)
 
 
-func current_music() -> String:
-	return _current
