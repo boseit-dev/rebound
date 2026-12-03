@@ -63,7 +63,7 @@ func _run_choice() -> void:
 	choice_box = VBoxContainer.new()
 	var p := UiKit.panel(560)
 	var v := VBoxContainer.new()
-	p.add_child(v)
+	UiKit.fit(p, v)
 	v.add_child(UiKit.title("What will the new heart be?", 26))
 	v.add_child(UiKit.ornament(500))
 	var a := UiKit.button("Restore the old Heart", func(): _choose("restore"), 20)
