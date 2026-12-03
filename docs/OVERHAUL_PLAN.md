@@ -23,7 +23,7 @@ Backup of the stable prototype: git tag `v0.1-prototype`.
 | 1 Visual foundation | camera zoom 1.5 and new Kael; offline painter (`tools/paint/`): painted parallax layers, painted terrain chunks, props, foreground silhouettes; lighting and fog | mostly done (props and foreground still to do) |
 | 2 Fallen City vertical slice | new vertical city layout with multiple routes and secrets, full set dressing, HUD redesign, Sentinel arena polish | in progress |
 | 3 Gameplay polish | movement and combat feel, animation transitions, feedback | pending |
-| 4 Remaining regions | Depths, Wilds and Core rebuilt to the Phase 2 standard | in progress (Depths painted) |
+| 4 Remaining regions | Depths, Wilds and Core rebuilt to the Phase 2 standard | art done (backdrops + terrain); props and layout passes pending |
 | 5 Cinematics and audio | animated opening and ending scenes, layered music transitions | pending |
 | 6 Final testing | full play-through on web, fixes | pending |
 
@@ -143,5 +143,16 @@ Phase 4 start: Iron Depths painted (2026-12-03):
 - The old flat landmark gear is redrawn: inked teeth, spoke holes, a hub and a hot rim light.
 - Boss bar moved to the top centre: arena floors sit at the screen bottom, so it covered Kael.
 - Seen in captured frames: the Depths start and the Titan arena. Not seen: the rest of the Depths layout, and painted props for the Depths (none yet). Wilds and Core still use the old art.
+
+Phase 4: Wilds and Core painted; last two bosses redrawn (2026-12-03):
+- New `tools/paint/region_bg.py`:
+  - Wilds: a moonlit night forest with stars, layered blue ridges, ancient branching trees (the city tree painter, recoloured) and vines with glowing seed pods.
+  - Core: a violet nebula void around the Heart's glow, floating crystal shards, and crystal spires with soft pink halos hanging above.
+- `terrain.py` gains a Wilds style (mossy blue-grey stone, teal grass, glowing violet flowers) and a Core style (violet stone with a crystalline cap, no grass).
+- Old flat code-drawn landmark trees and pylons are hidden in regions that have painted backdrops.
+- Hollow Stag redrawn with the boss kit: jointed legs with glowing hooves, a shaded barrel body, corruption cracks that fade as it is purified, a ruffed neck and head, and an inked, luminous branching antler crown that flares on the charge.
+- Fractured Heart redrawn: a faceted crystal heart shaded facet by facet, a glowing core, fractures that spread and leak light with damage, a turning hexagonal ward when shielded, and faceted shards with glow tethers.
+- Seen in captured frames: the Wilds start and Stag arena, the Core start and Heart arena. Not seen: the rest of either layout, or the bosses in motion.
+- All four regions and all four bosses now use the new art. Still missing: painted props for the Depths, Wilds and Core, and a full play-through.
 
 Each phase ends with: launch, error check, gameplay test, visual comparison with `DESIGN_BIBLE.md`, notes here, and a Git checkpoint.

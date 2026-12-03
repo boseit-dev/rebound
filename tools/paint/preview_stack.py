@@ -6,6 +6,8 @@ d = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "art", region)
 LAYERS = {  # must match Background.PAINTED
     "city": (["sky", "clouds", "mountains", "islands", "skyline", "near"], [0, 0.015, 0.04, 0.10, 0.22, 0.40]),
     "depths": (["sky", "far", "mid", "works", "near"], [0, 0.04, 0.12, 0.24, 0.42]),
+    "wilds": (["sky", "far", "mid", "canopy", "near"], [0, 0.04, 0.12, 0.24, 0.42]),
+    "core": (["sky", "far", "mid", "near"], [0, 0.05, 0.14, 0.4]),
 }
 names, factors = LAYERS[region]
 base = None

@@ -153,40 +153,64 @@ func _draw() -> void:
 	var kneel := (st == "recover" or stun > 0.0 or dying)
 	var stride := sin(t * (16.0 if st == "charge" and st_t > 0.75 else 3.0)) * (10.0 if st == "charge" else 2.0)
 	var by := -70.0 + (14.0 if kneel else 0.0)
-	# legs
-	for lx in [-40.0, -26.0, 30.0, 44.0]:
-		var s := stride if int(lx) % 2 == 0 else -stride
-		draw_line(Vector2(lx, by + 20), Vector2(lx + s * 0.5, -2), body.darkened(0.3), 6)
-		draw_line(Vector2(lx + s * 0.5, -2), Vector2(lx + s * 0.5 + 4, 0), glow, 4)
-	# body
+	# legs: jointed, back-bent hocks, glowing hooves (far pair darker, drawn first)
+	for li in 4:
+		var lx: float = [-26.0, 44.0, -40.0, 30.0][li]
+		var far := li < 2
+		var sw := stride if li % 2 == 0 else -stride
+		var hip := Vector2(lx, by + 14)
+		var knee := Vector2(lx + (8.0 if lx < 0 else -4.0) + sw * 0.3, by + 42 + (6.0 if kneel else 0.0))
+		var hoof := Vector2(lx + sw * 0.5, -3)
+		var lc := body.darkened(0.45 if far else 0.15)
+		_limb(hip, knee, 9, lc)
+		_limb(knee, hoof, 6, lc)
+		draw_circle(hoof, 5, glow if not far else Color(glow, 0.5))
+	# body: barrel with a lit back and a dark belly
 	var pts := PackedVector2Array()
-	for i in 16:
-		var a := PI * i / 15.0
-		pts.append(Vector2(cos(a) * -56.0, by + 6 - sin(a) * 26.0))
-	pts.append(Vector2(56, by + 20))
-	pts.append(Vector2(-56, by + 20))
-	draw_colored_polygon(pts, body)
-	draw_arc(Vector2(0, by + 6), 50, PI + 0.4, TAU - 0.4, 14, Color(glow, 0.5), 2)
-	# neck and head
-	var hp0 := Vector2(46, by - 12)
-	var head := Vector2(66, by - 50 + (34 if lowered else 0) + (16 if kneel else 0))
-	draw_line(hp0, head, body, 18)
-	draw_colored_polygon(PackedVector2Array([head + Vector2(-10, -10), head + Vector2(22, 0), head + Vector2(18, 8), head + Vector2(-8, 10)]), body.lightened(0.1))
-	draw_circle(head + Vector2(8, -2), 3, glow)
-	# antlers: luminous branches
+	for i in 18:
+		var ang := PI * i / 17.0
+		pts.append(Vector2(cos(ang) * -58.0, by + 6 - sin(ang) * 28.0))
+	for i in 10:
+		var ang := PI * i / 9.0
+		pts.append(Vector2(cos(ang) * 58.0, by + 16 + sin(ang) * 10.0))
+	_slab(pts, body)
+	# corruption: glowing cracks across the flank that fade as it is purified
+	var cr := Color(glow, 1.0 - pu * 0.7)
+	draw_polyline(PackedVector2Array([Vector2(-34, by - 8), Vector2(-18, by + 2), Vector2(-24, by + 12), Vector2(-6, by + 18)]), cr, 2.5)
+	draw_polyline(PackedVector2Array([Vector2(12, by - 14), Vector2(22, by - 2), Vector2(16, by + 10)]), cr, 2.5)
+	_glow(Vector2(-10, by + 4), 22, glow, 0.6 * (1.0 - pu) + 0.2)
+	# neck, ruff and head
+	var hp0 := Vector2(46, by - 10)
+	var head := Vector2(68, by - 50 + (34 if lowered else 0) + (16 if kneel else 0))
+	_limb(hp0, head + Vector2(-6, 6), 20, body)
+	_slab(PackedVector2Array([hp0 + Vector2(-14, -8), hp0 + Vector2(6, -16), hp0 + Vector2(10, 14), hp0 + Vector2(-10, 18)]), body.lightened(0.08))
+	_slab(PackedVector2Array([head + Vector2(-12, -10), head + Vector2(6, -13), head + Vector2(26, -2), head + Vector2(24, 7), head + Vector2(-6, 11)]), body.lightened(0.12))
+	draw_colored_polygon(PackedVector2Array([head + Vector2(-8, -12), head + Vector2(-16, -22), head + Vector2(-2, -13)]), body.darkened(0.1)) # ear
+	_glow(head + Vector2(8, -3), 8, glow, 1.0)
+	draw_circle(head + Vector2(8, -3), 3, Color.WHITE)
+	# antlers: luminous branching crown that flares when it lowers to charge
+	var ak := 1.0 if lowered else 0.7
 	for side in [-1.0, 1.0]:
-		var base := head + Vector2(-2, -8)
-		var tip := base + Vector2(-20 + side * 10, -54 - (0.0 if not lowered else -30.0))
-		var col := Color(glow, 0.9 if lowered else 0.7)
-		draw_line(base, tip, col, 3)
+		var base := head + Vector2(-2, -10)
+		var tip := base + Vector2(-22 + side * 12, -58 - (0.0 if not lowered else -28.0))
+		var mid := base.lerp(tip, 0.5) + Vector2(side * 6, 0)
+		var col := Color(glow, ak)
+		draw_polyline(PackedVector2Array([base, mid, tip]), INK, 6.0)
+		draw_polyline(PackedVector2Array([base, mid, tip]), col, 3.0)
 		for k in 3:
 			var p := base.lerp(tip, 0.3 + k * 0.25)
-			draw_line(p, p + Vector2(side * 14 - 6, -12), col, 2)
+			var q := p + Vector2(side * 16 - 6, -14 + k * 2)
+			draw_line(p, q, INK, 5.0)
+			draw_line(p, q, col, 2.2)
+			draw_circle(q, 2.2, Color.WHITE)
+		_glow(tip, 10, glow, ak)
 		draw_circle(tip, 3 + (sin(t * 8.0) * 1.5 if lowered else 0.0), Color.WHITE)
 	# corruption wisps shrink with purity
 	for i in int((1.0 - pu) * 8):
-		var a := t * 1.5 + i
-		draw_circle(Vector2(cos(a) * 46.0, by + sin(a * 1.3) * 18.0), 4, Color(0.5, 0.2, 0.8, 0.5))
+		var ang := t * 1.5 + i
+		var wp := Vector2(cos(ang) * 50.0, by + sin(ang * 1.3) * 20.0)
+		_glow(wp, 6, Color(0.55, 0.2, 0.85), 0.8)
+		draw_circle(wp, 3, Color(0.75, 0.45, 1.0, 0.7))
 	draw_set_transform(Vector2.ZERO)
 	for s in spots:
 		if not s.has("done"):

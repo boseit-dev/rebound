@@ -187,30 +187,55 @@ func _draw() -> void:
 	var core := Color("ff7af0")
 	var shell := Color("6a5aa8")
 	# halo
-	for r in [90.0, 70.0]:
-		draw_circle(Vector2.ZERO, r * beat, Color(core, 0.07))
-	# heart-shaped crystal mass
+	_glow(Vector2.ZERO, 60 * beat, core, 0.9)
+	# faceted crystal heart: triangles fanned from the core, each shaded by how it faces the light
 	var pts := PackedVector2Array()
-	for i in 24:
-		var a := TAU * i / 24.0
-		var r := 44.0 * beat * (1.0 + 0.18 * sin(a * 3.0 + 1.0))
-		pts.append(Vector2(cos(a) * r, sin(a) * r * 1.15))
-	draw_colored_polygon(pts, shell if shield else shell.lerp(core, 0.35))
-	draw_polyline(pts + PackedVector2Array([pts[0]]), Color("d8ccff"), 2)
-	draw_circle(Vector2.ZERO, 18 * beat, core)
-	draw_circle(Vector2.ZERO, 8, Color.WHITE)
-	for i in int(crack * 8):
-		var a := i * 2.3
-		draw_line(Vector2(cos(a), sin(a)) * 10, Vector2(cos(a + 0.3), sin(a + 0.3)) * 46, Color(1, 0.8, 1, 0.8), 1.5)
-	if shield:
-		draw_arc(Vector2.ZERO, 62, 0, TAU, 48, Color(0.8, 0.7, 1.0, 0.45 + 0.2 * sin(t * 4.0)), 3, true)
-	for s in shards:
-		if s.hp <= 0:
+	for i in 28:
+		var a := TAU * i / 28.0
+		var hx := 16.0 * pow(sin(a), 3)
+		var hy := -(13.0 * cos(a) - 5.0 * cos(2 * a) - 2.0 * cos(3 * a) - cos(4 * a))
+		pts.append(Vector2(hx, hy + 2.0) * 2.9 * beat)
+	var base_c := shell if shield else shell.lerp(core, 0.3)
+	for i in pts.size():
+		var p0 := pts[i]
+		var p1 := pts[(i + 1) % pts.size()]
+		var n := ((p0 + p1) * 0.5).normalized()
+		var lit := 0.5 + 0.5 * n.dot(Vector2(0.6, -0.8))
+		var fc := base_c.darkened(0.35).lerp(base_c.lightened(0.35), lit)
+		draw_colored_polygon(PackedVector2Array([Vector2(0, 4), p0, p1]), fc)
+	draw_polyline(pts + PackedVector2Array([pts[0]]), INK, 4.0, true)
+	draw_polyline(pts + PackedVector2Array([pts[0]]), Color("d8ccff"), 1.5, true)
+	# glowing core seen through the crystal
+	_glow(Vector2(0, 4), 26 * beat, core, 1.0)
+	draw_circle(Vector2(0, 4), 16 * beat, core)
+	draw_circle(Vector2(0, 4), 7, Color.WHITE)
+	# fractures spread with damage and leak light
+	for i in int(crack * 9):
+		var a := i * 2.3 + 0.4
+		var c0 := Vector2(cos(a), sin(a)) * 12 + Vector2(0, 4)
+		var c1 := c0 + Vector2(cos(a + 0.35), sin(a + 0.35)) * 20
+		var c2 := c1 + Vector2(cos(a - 0.2), sin(a - 0.2)) * 16
+		draw_polyline(PackedVector2Array([c0, c1, c2]), Color(core, 0.5), 5.0)
+		draw_polyline(PackedVector2Array([c0, c1, c2]), Color(1, 0.92, 1), 1.6)
+	if shield: # hexagonal ward that shimmers
+		var hx := PackedVector2Array()
+		for i in 7:
+			var a := TAU * i / 6.0 + t * 0.4
+			hx.append(Vector2(cos(a), sin(a)) * 66.0)
+		draw_polyline(hx, Color(0.8, 0.7, 1.0, 0.45 + 0.2 * sin(t * 4.0)), 3.0, true)
+		for i in 6:
+			draw_line(Vector2.ZERO.lerp(hx[i], 0.82), hx[i], Color(0.85, 0.75, 1.0, 0.25), 2.0)
+	for sh in shards:
+		if sh.hp <= 0:
 			continue
-		var p := shard_pos(s) - global_position
-		draw_line(Vector2.ZERO, p, Color(1, 0.7, 1, 0.18), 2)
-		draw_colored_polygon(PackedVector2Array([p + Vector2(0, -16), p + Vector2(9, 0), p + Vector2(0, 16), p + Vector2(-9, 0)]), Color("b8a0ff"))
-		draw_colored_polygon(PackedVector2Array([p + Vector2(0, -7), p + Vector2(4, 0), p + Vector2(0, 7), p + Vector2(-4, 0)]), Color.WHITE)
+		var p := shard_pos(sh) - global_position
+		draw_line(Vector2.ZERO, p, Color(1, 0.7, 1, 0.25), 2)
+		_glow(p, 14, core, 0.7)
+		var sp := PackedVector2Array([p + Vector2(0, -18), p + Vector2(10, -2), p + Vector2(0, 18), p + Vector2(-10, -2)])
+		draw_colored_polygon(sp, Color("8a74e8"))
+		draw_colored_polygon(PackedVector2Array([p + Vector2(0, -18), p + Vector2(10, -2), p + Vector2(0, 18)]), Color("c8b8ff"))
+		draw_polyline(sp + PackedVector2Array([sp[0]]), INK, 2.5, true)
+		draw_circle(p + Vector2(0, -2), 3.5, Color.WHITE)
 	if not beam.is_empty():
 		var r := _beam_rect()
 		if beam.t > 0.0:

@@ -36,6 +36,16 @@ STYLE = {
                    stone=rgb("6a5c62"), stone_dark=rgb("362c33"), deep=rgb("1a1316"), rim=rgb("ff9a52"),
                    outline=rgb("0e0a0c"), moss=rgb("9a4a24"), root=rgb("2a2226"), ledge=rgb("7a6e72"),
                    rock=rgb("4e3e3e"), rock_dark=rgb("2a1f22")),
+    # moonlit forest: mossy blue-grey stone, teal grass with glowing violet flowers
+    "wilds": dict(grass=rgb("3f8a62"), grass_dark=rgb("1f4a3c"), grass_light=rgb("9ff0c0"), soil=rgb("2c3434"),
+                  stone=rgb("7f9690"), stone_dark=rgb("3a4a4c"), deep=rgb("121c22"), rim=rgb("c8f0ff"),
+                  outline=rgb("0a1216"), moss=rgb("2f6a52"), root=rgb("1f2a2c"), ledge=rgb("6f7f78"),
+                  rock=rgb("566761"), rock_dark=rgb("2a3638"), flower=rgb("c79bff")),
+    # crystal core: violet stone, a crystalline lilac cap instead of grass, no blades
+    "core": dict(bare=True, grass=rgb("8f7cf0"), grass_dark=rgb("4a3c9a"), grass_light=rgb("f0d8ff"), soil=rgb("2a2048"),
+                 stone=rgb("6a62a8"), stone_dark=rgb("2c2650"), deep=rgb("140f26"), rim=rgb("ff9af0"),
+                 outline=rgb("0c0818"), moss=rgb("b05ad0"), root=rgb("2a1f48"), ledge=rgb("8a80c8"),
+                 rock=rgb("4a4570"), rock_dark=rgb("221c40")),
 }
 
 
@@ -205,19 +215,19 @@ def paint_chunk(rows, cx, cy, st, seed, deep_nb=None):
     db, dr = ImageDraw.Draw(blades), ImageDraw.Draw(roots)
     for (j, i) in tops:
         ytop = j * PX
-        for k in range(0 if st.get("iron") else 24):
+        for k in range(0 if st.get("iron") or st.get("bare") else 24):
             bx = i * PX + rng.uniform(0, PX)
             ln = rng.uniform(5, 16) * (1.4 if rng.random() < 0.15 else 1)
             lean = rng.uniform(-4, 4)
             db.line([(bx * 2, (ytop + 3) * 2), ((bx + lean) * 2, (ytop - ln) * 2)], fill=255, width=3)
-        if not st.get("iron") and rng.random() < 0.18:  # a small flower
+        if not (st.get("iron") or st.get("bare")) and rng.random() < 0.18:  # a small flower
             fx = i * PX + rng.uniform(6, PX - 6)
             db.ellipse([(fx - 2.5) * 2, (ytop - 9) * 2, (fx + 2.5) * 2, (ytop - 4) * 2], fill=128)
     below_air = np.zeros_like(tiles)
     below_air[:-1] = (tiles[:-1] > 0) & (tiles[1:] == 0)
     for (j, i) in np.argwhere(below_air > 0):
         ybot = (j + 1) * PX
-        for k in range(int(rng.integers(0, 2)) if st.get("iron") else int(rng.integers(1, 4))):
+        for k in range(int(rng.integers(0, 2)) if st.get("iron") or st.get("bare") else int(rng.integers(1, 4))):
             rx = i * PX + rng.uniform(4, PX - 4)
             ln = rng.uniform(10, 46)
             pts = [((rx + np.sin(q * 0.8 + rx) * 3) * 2, (ybot - 4 + ln * q / 8) * 2) for q in range(9)]
@@ -228,7 +238,7 @@ def paint_chunk(rows, cx, cy, st, seed, deep_nb=None):
     pk.over(img, st["root"], rm * 0.85 * (1 - mask))
     bcol = pk.mixc(st["grass"][:3], st["grass_light"][:3], np.clip(fine, 0, 1)[..., None])
     pk.over(img, bcol, np.clip(bm * 1.4, 0, 1) * (1 - mask * 0.0))
-    pk.over(img, rgb("f6d6e8"), flower * 0.0)
+    pk.over(img, st.get("flower", rgb("f6d6e8")), flower * (1.0 if "flower" in st else 0.0))
 
     # one-way ledges: carved stone slabs with corbels underneath
     if ledge.any():

@@ -29,6 +29,9 @@ func _setup(m: Dictionary) -> void:
 		"Y":
 			kind = params.get("kind", "statue")
 			z_index = -3
+			# flat code-drawn landmarks clash with painted backdrops, which already carry the scenery
+			if kind in ["tree", "pylon"] and ResourceLoader.exists("res://assets/art/%s/bg_sky.png" % lv.rid):
+				queue_free.call_deferred()
 
 
 func _process(delta: float) -> void:
