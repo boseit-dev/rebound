@@ -3,3 +3,4 @@ exports/web/*
 !exports/web/.gitkeep
 *.tmp
 .DS_Store
+dist/

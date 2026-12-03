@@ -33,7 +33,7 @@ Land on the ground or a foe with good timing for a **perfect rebound**.
 ## Building the web version
 
 ```bash
-cd ~/Claude/Games/rebound && ~/Applications/Godot.app/Contents/MacOS/Godot --headless --export-release "Web" exports/web/index.html
+cd ~/Claude/Games/rebound && ~/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --export-release "Web" exports/web/index.html
 ```
 
 Serve `exports/web/` over HTTP (e.g. `python3 -m http.server 5280 -d exports/web`). The build is single-threaded,
@@ -58,3 +58,15 @@ building, enemies dying, boss phases, and run/jump/dash. See `docs/TEST_CHECKLIS
 - Audio: `python3 tools/gen_audio.py` (needs numpy, scipy and ffmpeg; writes `assets/audio`).
 
 More detail is in `docs/TECHNICAL.md`. Credits and licences are in `docs/CREDITS.md`.
+
+## AI use
+
+REBOUND was built with Claude (Anthropic), an AI coding assistant. Claude wrote the game code,
+the level data, and the Python scripts in `tools/` that paint the backgrounds and terrain
+(`tools/paint`) and synthesise the music and sound effects (`tools/gen_audio.py`). No
+image-generation or audio-generation AI model was used: every picture and sound comes from
+those scripts running locally. The fonts are Fraunces and Nunito (SIL Open Font License 1.1).
+
+## Licence
+
+Code and generated assets: MIT (see `LICENSE`). Fonts: SIL OFL 1.1 (`assets/fonts`).
