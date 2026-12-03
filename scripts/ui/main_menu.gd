@@ -87,7 +87,7 @@ func _root() -> void:
 func _slots(mode: String) -> void:
 	var p := UiKit.panel(520)
 	var v := VBoxContainer.new()
-	p.add_child(v)
+	UiKit.fit(p, v)
 	v.add_child(UiKit.title("Choose a journey" if mode == "new" else "Load a journey", 28))
 	v.add_child(UiKit.ornament(460))
 	var items := []
@@ -120,7 +120,7 @@ func _slots(mode: String) -> void:
 func _confirm_overwrite(slot: int) -> void:
 	var p := UiKit.panel(440)
 	var v := VBoxContainer.new()
-	p.add_child(v)
+	UiKit.fit(p, v)
 	v.add_child(UiKit.title("Overwrite Journey %d?" % slot, 24))
 	v.add_child(UiKit.label("The saved progress in this slot will be erased.", 15, UiKit.DIM, HORIZONTAL_ALIGNMENT_CENTER))
 	var no := UiKit.button("Keep it", func(): _slots("new"), 18)
@@ -136,7 +136,7 @@ func _confirm_overwrite(slot: int) -> void:
 func _difficulty(slot: int) -> void:
 	var p := UiKit.panel(520)
 	var v := VBoxContainer.new()
-	p.add_child(v)
+	UiKit.fit(p, v)
 	v.add_child(UiKit.title("Difficulty", 28))
 	v.add_child(UiKit.ornament(460))
 	var items := []
@@ -164,7 +164,7 @@ func _settings() -> void:
 func _credits() -> void:
 	var p := UiKit.panel(620)
 	var v := VBoxContainer.new()
-	p.add_child(v)
+	UiKit.fit(p, v)
 	v.add_child(UiKit.title("Credits", 28))
 	v.add_child(UiKit.ornament(560))
 	for c in Story.CREDITS:

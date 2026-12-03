@@ -39,7 +39,7 @@ func _build() -> void:
 		sub.queue_free()
 	var p := UiKit.panel(560)
 	var v := VBoxContainer.new()
-	p.add_child(v)
+	UiKit.fit(p, v)
 	v.add_child(UiKit.title("Echo Beacon", 30))
 	v.add_child(UiKit.label("Health restored. Progress saved.", 14, Palettes.ENERGY_HOT, HORIZONTAL_ALIGNMENT_CENTER))
 	v.add_child(UiKit.ornament(500))

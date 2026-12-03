@@ -58,7 +58,7 @@ func _main() -> void:
 	_clear()
 	panel = UiKit.panel(360)
 	box = VBoxContainer.new()
-	panel.add_child(box)
+	UiKit.fit(panel, box)
 	box.add_child(UiKit.title("Paused", 34))
 	box.add_child(UiKit.ornament(300))
 	var items := []
@@ -132,7 +132,7 @@ func _journal() -> void:
 	_clear()
 	var p := UiKit.panel(620)
 	var v := VBoxContainer.new()
-	p.add_child(v)
+	UiKit.fit(p, v)
 	v.add_child(UiKit.title("Journal", 30))
 	v.add_child(UiKit.ornament(560))
 	var ab := []

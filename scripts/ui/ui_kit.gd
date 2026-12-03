@@ -136,3 +136,38 @@ static func chain_focus(list: Array) -> void:
 		c.focus_neighbor_bottom = c.get_path_to(ctrls[(i + 1) % ctrls.size()])
 	if not ctrls.is_empty():
 		ctrls[0].call_deferred("grab_focus")
+
+
+## Puts `content` in `p` inside a scroller that grows to the content's height but never past the
+## bottom of the screen, so a long page (credits, controls, upgrades) scrolls instead of spilling off.
+static func fit(p: Container, content: Control) -> void:
+	var s := FitScroll.new()
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	s.add_child(content)
+	p.add_child(s)
+
+
+class FitScroll extends ScrollContainer:
+	func _ready() -> void:
+		horizontal_scroll_mode = SCROLL_MODE_DISABLED
+		follow_focus = true
+		process_mode = Node.PROCESS_MODE_ALWAYS
+		for i in 2:  # open at the top even if a button lower down grabbed focus
+			await get_tree().process_frame
+		scroll_vertical = 0
+
+	func _process(_d: float) -> void:
+		if get_child_count() == 0 or not is_visible_in_tree():
+			return
+		var panel := get_parent() as Control
+		var top := 0.0
+		var n := panel.get_parent()
+		while n is Control and not n is CenterContainer:
+			n = n.get_parent()
+		if n is Control:
+			top = (n as Control).global_position.y
+		var chrome := panel.get_combined_minimum_size().y - custom_minimum_size.y  # panel padding
+		var room := get_viewport_rect().size.y - top - chrome - 16.0
+		var want := maxf(80.0, minf((get_child(0) as Control).get_combined_minimum_size().y, room))
+		if absf(custom_minimum_size.y - want) > 0.5:
+			custom_minimum_size.y = want

@@ -14,7 +14,7 @@ func _ready() -> void:
 	add_child(bg)
 	var p := UiKit.panel(560)
 	var v := VBoxContainer.new()
-	p.add_child(v)
+	UiKit.fit(p, v)
 	v.add_child(UiKit.title("Journey Complete", 36))
 	v.add_child(UiKit.ornament(500))
 	var e := "The Rebound Heart" if Game.data.ending == "rebound" else "The Restored Heart"

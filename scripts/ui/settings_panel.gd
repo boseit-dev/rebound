@@ -16,7 +16,7 @@ func _ready() -> void:
 	custom_minimum_size = Vector2(520, 0)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	body = VBoxContainer.new()
-	add_child(body)
+	UiKit.fit(self, body)
 	_build()
 
 
@@ -104,6 +104,7 @@ func _build() -> void:
 		body.add_child(back)
 		focusables.append(back)
 	UiKit.chain_focus(focusables)
+	body.get_parent().set_deferred("scroll_vertical", 0)  # each page opens at its top
 
 
 func _input(event: InputEvent) -> void:
