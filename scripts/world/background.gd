@@ -23,6 +23,7 @@ var painted: Array = [] # [{tex, f, vf, sky, drift}] painted layers from tools/p
 const PAINTED := {
 	"city": [["sky", 0.0, 0.0], ["clouds", 0.015, 0.01], ["mountains", 0.04, 0.02], ["islands", 0.10, 0.04],
 		["skyline", 0.22, 0.07], ["near", 0.40, 0.12]],
+	"depths": [["sky", 0.0, 0.0], ["far", 0.04, 0.02], ["mid", 0.12, 0.05], ["works", 0.24, 0.08], ["near", 0.42, 0.12]],
 }
 
 

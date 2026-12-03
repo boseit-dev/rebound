@@ -23,7 +23,7 @@ Backup of the stable prototype: git tag `v0.1-prototype`.
 | 1 Visual foundation | camera zoom 1.5 and new Kael; offline painter (`tools/paint/`): painted parallax layers, painted terrain chunks, props, foreground silhouettes; lighting and fog | mostly done (props and foreground still to do) |
 | 2 Fallen City vertical slice | new vertical city layout with multiple routes and secrets, full set dressing, HUD redesign, Sentinel arena polish | in progress |
 | 3 Gameplay polish | movement and combat feel, animation transitions, feedback | pending |
-| 4 Remaining regions | Depths, Wilds and Core rebuilt to the Phase 2 standard | pending |
+| 4 Remaining regions | Depths, Wilds and Core rebuilt to the Phase 2 standard | in progress (Depths painted) |
 | 5 Cinematics and audio | animated opening and ending scenes, layered music transitions | pending |
 | 6 Final testing | full play-through on web, fixes | pending |
 
@@ -136,5 +136,12 @@ Cutscene pass (2026-11-24, Phase 5 start):
 - Kael's silhouette is redrawn: hooded cloak, rim light, a blowing scarf and the Engine's glow.
 - `tests/capture.tscn` can now render a cutscene beat (`-- cut <kind> <beat> <secs> <out.png>`). Seen in captured frames: opening beats 0, 3, 4 and 5.
 - Not seen: the heart, cradle and ending shots, and the motion itself (drift, fades, typing). The cradle shot keeps its own sky because it is in the Core.
+
+Phase 4 start: Iron Depths painted (2026-12-03):
+- New `tools/paint/depths_bg.py`: 5 parallax layers. A foundry cavern lit from below by molten iron, with distant rock walls and stalactites, blast furnaces with glowing arched mouths, shadowed gears, girders and hanging chains, and big flanged pipes up close. `preview_stack.py` now knows each region's layers.
+- `terrain.py` has an iron style for the Depths: riveted plates with rust bleeding from the seams over dark rock, a steel deck edge instead of grass, a hot rim light, and no grass blades or flowers. 33 painted chunks, 18 deep.
+- The old flat landmark gear is redrawn: inked teeth, spoke holes, a hub and a hot rim light.
+- Boss bar moved to the top centre: arena floors sit at the screen bottom, so it covered Kael.
+- Seen in captured frames: the Depths start and the Titan arena. Not seen: the rest of the Depths layout, and painted props for the Depths (none yet). Wilds and Core still use the old art.
 
 Each phase ends with: launch, error check, gameplay test, visual comparison with `DESIGN_BIBLE.md`, notes here, and a Git checkpoint.

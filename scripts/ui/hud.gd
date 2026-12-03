@@ -214,9 +214,9 @@ func _draw_hud() -> void:
 	# boss bar
 	if boss_vis > 0.01:
 		var b := boss_ref
-		var bw := minf(560.0, vs.x - 80)
+		var bw := minf(350.0, vs.x - 80) # top centre, between the hearts and the quest line: arena floors sit at the screen bottom
 		var bx := (vs.x - bw) * 0.5
-		var by := vs.y - 44
+		var by := 40.0
 		var a := boss_vis
 		var ratio := 0.0
 		var nm := ""

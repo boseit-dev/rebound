@@ -31,6 +31,11 @@ STYLE = {
                  stone=rgb("cdb898"), stone_dark=rgb("7c6a5e"), deep=rgb("3b3142"), rim=rgb("ffe7bf"),
                  outline=rgb("2c2333"), moss=rgb("6f9a52"), root=rgb("4a3a3c"), ledge=rgb("d9c6a4"),
                  rock=rgb("a58f84"), rock_dark=rgb("6c5868")),
+    # foundry: riveted iron plate over dark rock; "grass" is the steel deck edge, "moss" is rust
+    "depths": dict(iron=True, grass=rgb("8a7f86"), grass_dark=rgb("4f464e"), grass_light=rgb("ffc58a"), soil=rgb("2e2427"),
+                   stone=rgb("6a5c62"), stone_dark=rgb("362c33"), deep=rgb("1a1316"), rim=rgb("ff9a52"),
+                   outline=rgb("0e0a0c"), moss=rgb("9a4a24"), root=rgb("2a2226"), ledge=rgb("7a6e72"),
+                   rock=rgb("4e3e3e"), rock_dark=rgb("2a1f22")),
 }
 
 
@@ -121,7 +126,8 @@ def paint_chunk(rows, cx, cy, st, seed, deep_nb=None):
     fine = wfbm(X, Y, 14, seed + 5, 3)
     img = pk.canvas(n, n)
     # ancient masonry foundations (world-aligned)
-    bw, bh = 44.0, 22.0
+    iron = st.get("iron", False)
+    bw, bh = (96.0, 48.0) if iron else (44.0, 22.0)
     row = np.floor(Y / bh)
     off = (row % 2) * bw * 0.5 + (np.floor(row / 2) % 3) * 9
     col = np.floor((X + off) / bw)
@@ -132,10 +138,18 @@ def paint_chunk(rows, cx, cy, st, seed, deep_nb=None):
     bevel = np.clip((ly - 2) / 6, 0, 1) * np.clip((bh - ly) / 3, 0, 1)
     mas = pk.mixc(st["stone_dark"][:3], st["stone"][:3], (0.6 + (tone - 0.5) * 0.6 + (grain - 0.5) * 0.4)[..., None])
     mas = pk.shade(mas, (fine - 0.5) * 0.3 - mortar * 0.5 - (1 - bevel) * 0.14)
+    if iron:  # rivets in each plate corner, and rust bleeding down from the seams
+        rv = np.minimum(np.abs(lx - 7), np.abs(bw - 7 - lx)), np.minimum(np.abs(ly - 7), np.abs(bh - 7 - ly))
+        rivet = np.clip(2.6 - np.sqrt(rv[0] ** 2 + rv[1] ** 2), 0, 1)
+        mas = pk.fade_to(mas, rgb("a89aa0"), rivet[..., None] * 0.8)
+        streak = np.clip((wfbm(X * 4.0, Y * 0.25, 60, seed + 61, 2) - 0.55) * 4, 0, 1) * np.clip(1 - ly / bh, 0, 1)
+        mas = pk.fade_to(mas, st["moss"], streak[..., None] * 0.55)
     strata = np.sin(Y * 0.045 + wfbm(X, Y, 160, seed + 31, 3) * 9.0) * 0.5 + 0.5
     rock = pk.mixc(st["rock_dark"][:3], st["rock"][:3], (strata * 0.45 + grain * 0.55)[..., None])
     rock = pk.shade(rock, (fine - 0.5) * 0.45)
     ruin = np.clip((wfbm(X, Y, 220, seed + 41, 3) - 0.47) * 7, 0, 1) * np.clip(1 - (dist - 20) / 80, 0, 1)
+    if iron:  # plating covers most of the rim; bare rock shows through in patches
+        ruin = np.clip((wfbm(X, Y, 220, seed + 41, 3) - 0.3) * 7, 0, 1) * np.clip(1 - (dist - 30) / 90, 0, 1)
     stone = pk.mixc(rock, mas, ruin[..., None])
     crack = np.clip(1 - np.abs(wfbm(X, Y, 70, seed + 9, 2) - 0.5) * 90, 0, 1) * (wfbm(X, Y, 160, seed + 11, 2) > 0.68)
     stone = pk.shade(stone, -crack * 0.3)
@@ -191,19 +205,19 @@ def paint_chunk(rows, cx, cy, st, seed, deep_nb=None):
     db, dr = ImageDraw.Draw(blades), ImageDraw.Draw(roots)
     for (j, i) in tops:
         ytop = j * PX
-        for k in range(24):
+        for k in range(0 if st.get("iron") else 24):
             bx = i * PX + rng.uniform(0, PX)
             ln = rng.uniform(5, 16) * (1.4 if rng.random() < 0.15 else 1)
             lean = rng.uniform(-4, 4)
             db.line([(bx * 2, (ytop + 3) * 2), ((bx + lean) * 2, (ytop - ln) * 2)], fill=255, width=3)
-        if rng.random() < 0.18:  # a small flower
+        if not st.get("iron") and rng.random() < 0.18:  # a small flower
             fx = i * PX + rng.uniform(6, PX - 6)
             db.ellipse([(fx - 2.5) * 2, (ytop - 9) * 2, (fx + 2.5) * 2, (ytop - 4) * 2], fill=128)
     below_air = np.zeros_like(tiles)
     below_air[:-1] = (tiles[:-1] > 0) & (tiles[1:] == 0)
     for (j, i) in np.argwhere(below_air > 0):
         ybot = (j + 1) * PX
-        for k in range(int(rng.integers(1, 4))):
+        for k in range(int(rng.integers(0, 2)) if st.get("iron") else int(rng.integers(1, 4))):
             rx = i * PX + rng.uniform(4, PX - 4)
             ln = rng.uniform(10, 46)
             pts = [((rx + np.sin(q * 0.8 + rx) * 3) * 2, (ybot - 4 + ln * q / 8) * 2) for q in range(9)]

@@ -82,13 +82,22 @@ func _draw() -> void:
 			draw_circle(Vector2(0, -160), 16, c.lightened(0.05))
 			draw_line(Vector2(14, -120), Vector2(46, -170), c.lightened(0.05), 8)
 		"gear":
-			var c: Color = lv.pal.rock_dark.lightened(0.1)
+			# slow-turning foundry gear: inked teeth, spoke holes, hub, hot rim light from the furnaces below
+			var c := Color("2e262c")
+			var o := Vector2(0, -100)
 			var pts := PackedVector2Array()
-			for i in 28:
-				var a := t * 0.2 + PI * i / 14.0
-				pts.append(Vector2(cos(a), sin(a) - 0.0) * (120.0 if i % 2 == 0 else 104.0) + Vector2(0, -100))
+			for i in 56:
+				var a := t * 0.2 + PI * i / 28.0
+				pts.append(o + Vector2(cos(a), sin(a)) * (120.0 if (i % 4) in [1, 2] else 104.0))
+			draw_polyline(pts + PackedVector2Array([pts[0]]), Color("0e0a0c"), 6.0, true)
 			draw_colored_polygon(pts, c)
-			draw_circle(Vector2(0, -100), 50, c.darkened(0.3))
+			draw_arc(o, 108, 0.15 * PI, 0.85 * PI, 32, Color(1.0, 0.55, 0.25, 0.55), 6.0, true)
+			draw_circle(o, 84, c.lightened(0.06))
+			for k in 6:
+				var a := t * 0.2 + TAU * k / 6.0
+				draw_circle(o + Vector2(cos(a), sin(a)) * 52.0, 17, Color("140e11"))
+			draw_circle(o, 24, Color("5a4c52"))
+			draw_circle(o, 9, Color("140e11"))
 			queue_redraw()
 		"tree":
 			var c: Color = lv.pal.rock_dark.lightened(0.05)

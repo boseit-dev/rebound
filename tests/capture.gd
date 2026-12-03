@@ -28,7 +28,8 @@ func _ready() -> void:
 	var out: String = a[1]
 	var w := _make_world(region)
 	await _frames(20)
-	w.player.global_position = Vector2(w.arena.get_center().x - 160, w.arena.end.y - 30)
+	if not (a.size() > 2 and a[2] == "0"): # phase 0 = stay at the region start
+		w.player.global_position = Vector2(w.arena.get_center().x - 160, w.arena.end.y - 30)
 	w.player.iframes = 999.0 # stay alive for the shot
 	await get_tree().create_timer(float(a[3]) if a.size() > 3 else 6.0).timeout
 	if a.size() > 2 and int(a[2]) > 1 and w.boss:

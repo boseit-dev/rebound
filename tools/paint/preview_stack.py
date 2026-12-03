@@ -3,8 +3,11 @@ import os, sys
 from PIL import Image
 region, off, out = sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 0, sys.argv[3] if len(sys.argv) > 3 else "/tmp/stack.png"
 d = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "art", region)
-names = ["sky", "clouds", "mountains", "islands", "skyline", "near"]
-factors = [0, 0.015, 0.04, 0.10, 0.22, 0.40]
+LAYERS = {  # must match Background.PAINTED
+    "city": (["sky", "clouds", "mountains", "islands", "skyline", "near"], [0, 0.015, 0.04, 0.10, 0.22, 0.40]),
+    "depths": (["sky", "far", "mid", "works", "near"], [0, 0.04, 0.12, 0.24, 0.42]),
+}
+names, factors = LAYERS[region]
 base = None
 for n, f in zip(names, factors):
     p = os.path.join(d, f"bg_{n}.png")
