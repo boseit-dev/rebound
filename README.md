@@ -2,7 +2,7 @@
 
 *Every impact is an opportunity to rise again.*
 
-A game by **Aarush**, made for Hack Club Harvest 2026 (theme: *Bounce Back!*).
+Developed by **Aarush Boseit** for Hack Club Harvest 2026 (theme: *Bounce Back!*).
 
 A cinematic fantasy 2D action-platformer built in **Godot 4.7** (GDScript, GL Compatibility renderer).
 Kael, a young explorer in the shattered sky-world of Aetherfall, finds the Rebound Engine: a device that
@@ -63,11 +63,7 @@ More detail is in `docs/TECHNICAL.md`. Credits and licences are in `docs/CREDITS
 
 ## AI use
 
-Aarush came up with the concept, directed the game and playtested it. It was built with Claude (Anthropic), an AI coding assistant, which wrote the game code,
-the level data, and the Python scripts in `tools/` that paint the backgrounds and terrain
-(`tools/paint`) and synthesise the music and sound effects (`tools/gen_audio.py`). No
-image-generation or audio-generation AI model was used: every picture and sound comes from
-those scripts running locally. The fonts are Fraunces and Nunito (SIL Open Font License 1.1).
+An AI-use disclosure for the jam organisers is in `docs/AI_DISCLOSURE.md`.
 
 ## Licence
 

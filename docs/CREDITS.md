@@ -1,6 +1,6 @@
 # Credits and licences
 
-**REBOUND**, a game by Aarush. Aarush came up with the concept, directed it and playtested it. The code, level data and the scripts that paint the art and synthesise the audio were written with Claude (Anthropic), an AI assistant.
+**REBOUND**, developed by Aarush Boseit. AI use is disclosed in `AI_DISCLOSURE.md`.
 
 | What | Source | Licence |
 |---|---|---|
