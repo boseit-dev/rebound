@@ -80,7 +80,10 @@ func _build() -> void:
 		grid.columns = 2
 		body.add_child(grid)
 		for a in Game.REBINDABLE:
-			grid.add_child(UiKit.label(Game.ACTIONS[a].label, 16, UiKit.DIM))
+			var al := UiKit.label(Game.ACTIONS[a].label, 16, UiKit.DIM)
+			al.autowrap_mode = TextServer.AUTOWRAP_OFF  # wrapping labels collapse to one letter in a grid
+			al.custom_minimum_size.x = 200
+			grid.add_child(al)
 			var action: String = a
 			var b := UiKit.button(Game.key_name(a), func(): pass, 16)
 			b.pressed.connect(func():
