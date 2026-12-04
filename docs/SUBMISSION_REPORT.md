@@ -12,7 +12,7 @@ Deadline: **4 Dec 2026, 11:59 PM EST** (5 Dec 04:59 UTC, about 3:59 PM Sydney ti
 | Tests | 53 automated tests pass and all 67 scripts compile. |
 | Menus | Every panel fits the screen or scrolls. Checked at about 1000×570. |
 | Licences | `LICENSE` (MIT, code and generated assets). Fonts are under OFL 1.1, with the licence text in `assets/fonts`. No third-party art, music or samples. |
-| Disclosure | The README has an "AI use" section, and the in-game credits say the game was made with Claude. |
+| Disclosure | A separate AI-use document goes to the organisers directly (kept out of the repo at their request). |
 | Theme | Matches "Bounce Back!": Super Bounce, parry returns, the Rebound Dash, and a story about rising again. |
 
 ## Rule check
