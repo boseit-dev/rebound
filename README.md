@@ -61,10 +61,6 @@ building, enemies dying, boss phases, and run/jump/dash.
 
 More detail is in `docs/TECHNICAL.md`. Credits and licences are in `docs/CREDITS.md`.
 
-## AI use
-
-An AI-use disclosure for the jam organisers is in `docs/AI_DISCLOSURE.md`.
-
 ## Licence
 
 Code and generated assets: MIT (see `LICENSE`). Fonts: SIL OFL 1.1 (`assets/fonts`).

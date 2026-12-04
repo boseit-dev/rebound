@@ -1,6 +1,6 @@
 # Credits and licences
 
-**REBOUND**, developed by Aarush Boseit. AI use is disclosed in `AI_DISCLOSURE.md`.
+**REBOUND**, developed by Aarush Boseit.
 
 | What | Source | Licence |
 |---|---|---|
