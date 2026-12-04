@@ -39,6 +39,10 @@ func _ready() -> void:
 		w.camera.zoom = Vector2.ONE * float(a[4])
 		w.camera.focus_point = w.arena.get_center()
 		await get_tree().create_timer(0.6).timeout
+	if "clean" in a: # no HUD and no hurt-flash, for store art
+		w.hud.visible = false
+		w.player.iframes = 0.0
+		await _frames(3)
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(out)
 	get_tree().quit()
